@@ -1,8 +1,37 @@
 # Physics Lab conventions
 
-- Use vanilla HTML, CSS, and JavaScript. Keep the site static, dependency-free, and compatible with GitHub Pages.
-- List simulations by topic in `index.html`. Put each mechanics simulation under `mechanics/` as its own HTML page with its own JavaScript. Use relative paths so pages work under a repository URL.
-- Reuse the shared layout, colors, and theme control in `styles.css` and `theme.js`. Use semantic HTML, labeled keyboard-operable controls, and text readouts for quantities represented visually. Check both themes and narrow screens.
-- Keep physical calculations separate from animation and rendering. Use SI units internally. Explain the sign convention, equations, assumptions, and any approximations on the simulation page. Label units and disclose vector scaling.
-- Prefer short, readable functions. Comment why a physical or browser behavior needs special handling.
-- Preview from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1`. Exercise controls, phase boundaries, representative parameter extremes, and the final state in a browser before review.
+## Consistent and reusable design
+
+Use the [bouncing mass simulation](mechanics/bounce.html) as the primary visual and interaction reference for future simulations. Adapt the visualization and layout to the physical problem. Follow these patterns where they help explain the motion or make the simulation easier to use.
+
+- Match the site's layout, typography, spacing, and colour palette. Reuse the shared styles in `styles.css` and the theme control in `theme.js`. Support responsive layouts and both light and dark modes.
+- Use consistent colours and labels for force, velocity, and acceleration vectors. Label physical dimensions and units, disclose vector scaling, and use coordinate axes and dashed reference lines where they clarify the motion.
+- Use familiar playback controls, including play, pause, reset, playback speed, and a time slider. For motion with distinct phases, use a colour-coded timeline and identify the current phase.
+- Provide adjustable simulation parameters and live readouts of relevant instantaneous quantities. Use semantic HTML, labelled keyboard-operable controls, and text readouts for quantities represented visually.
+- Include a mathematical explanation and document the modelling assumptions on the simulation page.
+
+Reuse existing components where practical. Avoid unnecessary duplication and introduce frameworks or architectural abstractions only when they offer a clear benefit.
+
+## Physical accuracy and educational value
+
+- Prioritize physical accuracy, educational clarity, and intuitive visualization. Explain the underlying physics alongside the animation.
+- Prefer analytical solutions where practical and use appropriate numerical methods where necessary. Keep physical calculations separate from animation and rendering.
+- Use SI units internally. State the equations, initial conditions, units, sign conventions, assumptions, and approximations. Explain how approximations affect what the user sees.
+- Validate equations, boundary conditions, phase transitions, and conservation laws where applicable.
+
+## Copyright and academic integrity
+
+Physics Lab is an independent, non-commercial personal learning project inspired by the study of physics, including MITx 8.01x.
+
+- Create original simulations, illustrations, problem descriptions, and mathematical explanations.
+- Do not reproduce copyrighted course materials, assignment questions, official solutions, lecture slides, or course diagrams.
+- Use standard scientific principles, mathematical equations, and independently developed derivations freely. Link to external educational resources for context where useful.
+- Respect third-party licences and attribution requirements.
+- Do not use institutional logos or branding or imply affiliation with or endorsement by MIT or any other educational institution.
+
+## General engineering principles
+
+- Keep the site static, lightweight, readable, and maintainable. Use vanilla HTML, CSS, and JavaScript. Maintain GitHub Pages compatibility and avoid unnecessary dependencies, build tools, and backend infrastructure.
+- Update `index.html` whenever a simulation is added and list it under its topic. Put each mechanics simulation under `mechanics/` as its own HTML page with its own JavaScript. Use relative paths so pages work under a repository URL.
+- Prefer short, readable functions. Comment why a physical or browser behaviour needs special handling.
+- Test new simulations and modifications before submitting changes. Preview from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1`. Exercise controls, phase boundaries, representative parameter extremes, and the final state in a browser. Check both themes and narrow screens.
