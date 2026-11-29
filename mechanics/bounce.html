@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore free fall, contact impulse, and rebound in an interactive classical mechanics simulation.">
   <title>Falling and bouncing | Physics Lab</title>
   <link rel="stylesheet" href="../styles.css">
   <script defer src="../theme.js"></script>
@@ -105,11 +106,18 @@
       <p>During contact, the net impulse from the upward normal force and downward gravity equals the change in momentum. Over the contact duration <var>T</var>, this gives:</p>
       <p class="formula">(<var>N</var><sub>avg</sub> − <var>m</var><var>g</var>)<var>T</var> = <var>m</var>(<var>v</var><sub>out</sub> − <var>v</var><sub>in</sub>)<br>
         <var>N</var><sub>avg</sub> = <var>m</var><var>g</var> + <var>m</var>(<var>v</var><sub>out</sub> − <var>v</var><sub>in</sub>)/<var>T</var></p>
-      <h2>Contact approximation</h2>
-      <p>The model applies the average normal force throughout contact, so the velocity changes linearly. The marker stays at the surface as a visual approximation. During this interval, the displayed height is schematic and its derivative does not give the displayed velocity. A real collision involves deformation and a force that varies over time.</p>
-      <p>The rebound height prescribes the outgoing speed. A rebound higher than the release point requires an energy input. A zero rebound height ends the run at the surface after contact, where the supporting normal force <var>N</var> balances gravity.</p>
       <p>The force arrows share a compressed logarithmic scale to keep gravity visible during contact. The velocity arrow has its own linear scale. Use the state panel to compare signed values in SI units.</p>
+      <p><strong>Contact approximation.</strong> The model holds the marker at the surface while velocity changes linearly under a constant average normal force. The displayed height during contact is schematic.</p>
+      <details class="model-assumptions">
+        <summary>Modelling assumptions and limitations</summary>
+        <p>The simulation treats the object as a point mass in one dimension above a fixed horizontal surface. Gravity is constant, and the model omits air resistance.</p>
+        <p>During contact, the derivative of the displayed height does not give the displayed velocity. A real collision involves deformation and a normal force that varies over time. The constant force in the model gives the required impulse over the contact interval.</p>
+        <p>The rebound height prescribes the outgoing speed. A rebound higher than the release point requires an energy input. A zero rebound height ends the run at the surface after contact, where the supporting normal force <var>N</var> balances gravity.</p>
+      </details>
     </section>
   </main>
+  <footer class="site-footer">
+    <p>Physics Lab is an independent, non-commercial personal learning project inspired by the study of physics, including MIT and MITx courses. It has no affiliation with, sponsorship from, or endorsement by MIT or MITx.</p>
+  </footer>
 </body>
 </html>

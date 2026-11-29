@@ -9,6 +9,7 @@ Use the [bouncing mass simulation](mechanics/bounce.html) as the primary visual 
 - Use familiar playback controls, including play, pause, reset, playback speed, and a time slider. For motion with distinct phases, use a colour-coded timeline and identify the current phase.
 - Provide adjustable simulation parameters and live readouts of relevant instantaneous quantities. Use semantic HTML, labelled keyboard-operable controls, and text readouts for quantities represented visually.
 - Include a mathematical explanation and document the modelling assumptions on the simulation page.
+- Where appropriate, use native `<details>` and `<summary>` elements with the shared `model-assumptions` style for modelling assumptions and limitations. Keep essential equations and explanations visible, and summarize key limitations outside the disclosure so readers see them while it is collapsed.
 
 Reuse existing components where practical. Avoid unnecessary duplication and introduce frameworks or architectural abstractions only when they offer a clear benefit.
 
@@ -21,7 +22,7 @@ Reuse existing components where practical. Avoid unnecessary duplication and int
 
 ## Copyright and academic integrity
 
-Physics Lab is an independent, non-commercial personal learning project inspired by the study of physics, including MITx 8.01x.
+Physics Lab is an independent, non-commercial personal learning project inspired by the study of physics, including MIT and MITx courses.
 
 - Create original simulations, illustrations, problem descriptions, and mathematical explanations.
 - Do not reproduce copyrighted course materials, assignment questions, official solutions, lecture slides, or course diagrams.
@@ -32,6 +33,6 @@ Physics Lab is an independent, non-commercial personal learning project inspired
 ## General engineering principles
 
 - Keep the site static, lightweight, readable, and maintainable. Use vanilla HTML, CSS, and JavaScript. Maintain GitHub Pages compatibility and avoid unnecessary dependencies, build tools, and backend infrastructure.
-- Update `index.html` whenever a simulation is added and list it under its topic. Put each mechanics simulation under `mechanics/` as its own HTML page with its own JavaScript. Use relative paths so pages work under a repository URL.
+- Update `index.html` whenever a simulation is added and list it under its topic. Put each simulation in its topic directory, such as `mechanics/`, as its own HTML page with its own JavaScript. Add topic directories as simulations are developed. Use relative paths so pages work under a repository URL.
 - Prefer short, readable functions. Comment why a physical or browser behaviour needs special handling.
 - Test new simulations and modifications before submitting changes. Preview from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1`. Exercise controls, phase boundaries, representative parameter extremes, and the final state in a browser. Check both themes and narrow screens.

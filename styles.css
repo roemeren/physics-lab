@@ -42,12 +42,24 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
   font: 1rem/1.55 system-ui, sans-serif;
 }
 header { background: var(--panel); border-bottom: 1px solid var(--line); }
 nav, main { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+.site-footer {
+  margin-top: auto;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: .875rem;
+}
+.site-footer p { width: min(100% - 2rem, 72rem); margin: 0 auto; }
 nav { min-height: 4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 main { padding-block: clamp(1.5rem, 5vw, 4rem); }
 a { color: var(--accent); }
@@ -177,5 +189,12 @@ dd { margin: 0; text-align: right; }
 .explanation { margin-top: 1rem; }
 .explanation p { max-width: 78ch; }
 .formula { padding: .65rem .85rem; border-left: 3px solid var(--accent); background: var(--scene); overflow-wrap: anywhere; }
+.model-assumptions {
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--bg);
+}
+.model-assumptions summary { padding: .75rem 1rem; color: var(--accent); font-weight: 650; cursor: pointer; }
+.model-assumptions > :not(summary) { margin-inline: 1rem; }
 @media (max-width: 49rem) { .workspace { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 32rem) { .parameter-grid { grid-template-columns: minmax(0, 1fr); } }
