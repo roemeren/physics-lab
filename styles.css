@@ -42,24 +42,12 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
   font: 1rem/1.55 system-ui, sans-serif;
 }
 header { background: var(--panel); border-bottom: 1px solid var(--line); }
 nav, main { width: min(100% - 2rem, 72rem); margin-inline: auto; }
-.site-footer {
-  margin-top: auto;
-  padding-block: 1.25rem;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--muted);
-  font-size: .875rem;
-}
-.site-footer p { width: min(100% - 2rem, 72rem); margin: 0 auto; }
 nav { min-height: 4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 main { padding-block: clamp(1.5rem, 5vw, 4rem); }
 a { color: var(--accent); }
