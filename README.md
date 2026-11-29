@@ -1,5 +1,7 @@
 # Physics Lab
 
+**[Open Physics Lab on GitHub Pages](https://roemeren.github.io/physics-lab/)**
+
 Physics Lab is a personal collection of interactive simulations for studying classical mechanics alongside MIT 8.01x. It uses vanilla HTML, CSS, and JavaScript and runs entirely in the browser.
 
 ## Run locally
