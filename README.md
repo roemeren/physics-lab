@@ -1,0 +1,23 @@
+# Physics Lab
+
+Physics Lab is a personal collection of interactive simulations for studying classical mechanics alongside MIT 8.01x. It uses vanilla HTML, CSS, and JavaScript and runs entirely in the browser.
+
+## Run locally
+
+From the repository root, run:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8000/` in a browser. Python is only needed for this optional local preview. The site has no build step or runtime dependencies.
+
+## Simulations
+
+- [Falling and bouncing](mechanics/bounce.html) explores free fall, contact impulse, and rebound. Adjust the heights, mass, and contact duration, then play or scrub through the motion. The page explains the contact approximation and the sign convention used in the live readings.
+
+## Publish on GitHub Pages
+
+In the repository's Pages settings, deploy from the desired branch and select its root folder. Relative links support hosting under the repository's path. No build or server configuration is required.
+
+See [AGENTS.md](AGENTS.md) for conventions when adding simulations.

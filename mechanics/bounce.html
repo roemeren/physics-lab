@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Falling and bouncing | Physics Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script defer src="../theme.js"></script>
+  <script defer src="bounce.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="../index.html">Physics Lab</a>
+      <button id="theme" type="button">Dark mode</button>
+    </nav>
+  </header>
+  <main>
+    <h1>Falling and bouncing</h1>
+    <p class="intro">Drop a point mass, examine the forces during contact, and follow the rebound to its highest point.</p>
+    <div class="panel">
+      <div class="workspace">
+        <section aria-labelledby="motion">
+          <div class="motion-heading">
+            <h2 id="motion">Motion</h2>
+            <span class="phase-label" id="phase" role="status"></span>
+          </div>
+          <canvas class="scene" id="scene" role="img" aria-label="Vertical trajectory with a height scale, initial and rebound height guides, and gravity, normal force, and velocity arrows. Current values are listed under Instantaneous state."></canvas>
+          <div class="timeline">
+            <div class="timeline-heading">
+              <label for="time">Simulation time</label>
+              <output id="time-value" for="time"></output>
+            </div>
+            <div class="timeline-control">
+              <div class="timeline-track" aria-hidden="true">
+                <span class="fall-color"></span>
+                <span class="contact-color"></span>
+                <span class="rise-color"></span>
+              </div>
+              <input id="time" type="range" min="0" max="1" step="any" value="0">
+            </div>
+            <ul class="phase-key" aria-label="Phase durations">
+              <li class="fall-color">Free fall <span id="fall-duration"></span></li>
+              <li class="contact-color">Contact <span id="contact-duration"></span></li>
+              <li class="rise-color">Upward flight <span id="rise-duration"></span></li>
+            </ul>
+          </div>
+          <div class="legend" aria-label="Vector legend">
+            <span class="gravity-color"><b>mg</b> Gravity</span>
+            <span class="normal-color"><b>N̄</b> Average normal force</span>
+            <span class="velocity-color"><b>v</b> Velocity</span>
+          </div>
+          <div class="transport">
+            <button class="primary" id="play" type="button">Play</button>
+            <button id="pause" type="button" disabled>Pause</button>
+            <button id="reset" type="button">Reset</button>
+            <div class="playback-speed">
+              <label for="speed">Speed</label>
+              <select id="speed">
+                <option value=".25">0.25×</option>
+                <option value=".5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+            </div>
+          </div>
+        </section>
+        <section class="readings" aria-labelledby="instantaneous-state">
+          <h2 id="instantaneous-state">Instantaneous state</h2>
+          <p>Upward is positive.</p>
+          <dl>
+            <dt>Time</dt><dd id="elapsed"></dd>
+            <dt>Height</dt><dd id="height"></dd>
+            <dt class="velocity-color">Velocity</dt><dd id="velocity" class="velocity-color"></dd>
+            <dt>Momentum</dt><dd id="momentum"></dd>
+            <dt class="gravity-color">Gravity</dt><dd id="gravity" class="gravity-color"></dd>
+            <dt class="normal-color">Normal force</dt><dd id="normal" class="normal-color"></dd>
+            <dt>Net force</dt><dd id="net-force"></dd>
+            <dt>Acceleration</dt><dd id="acceleration"></dd>
+          </dl>
+        </section>
+      </div>
+      <section class="bounce-parameters" aria-labelledby="parameters">
+        <h2 id="parameters">Parameters</h2>
+        <div class="parameter-grid">
+          <label class="control" for="initial"><span><span>Initial height h<sub>i</sub></span> <output id="initial-value"></output></span>
+            <input id="initial" type="range" min=".1" max="10" step=".1" value="4">
+          </label>
+          <label class="control" for="rebound"><span><span>Rebound height h<sub>f</sub></span> <output id="rebound-value"></output></span>
+            <input id="rebound" type="range" min="0" max="10" step=".1" value="2">
+          </label>
+          <label class="control" for="mass"><span>Mass <output id="mass-value"></output></span>
+            <input id="mass" type="range" min=".1" max="5" step=".1" value="1">
+          </label>
+          <label class="control" for="contact"><span>Contact duration T <output id="contact-value"></output></span>
+            <input id="contact" type="range" min=".01" max="1" step=".01" value=".2">
+          </label>
+        </div>
+      </section>
+    </div>
+    <section class="panel explanation" aria-labelledby="model">
+      <h2 id="model">Impulse and momentum</h2>
+      <p>Take upward as positive and use <var>g</var> = 9.81 m/s². The mass starts at rest. With air resistance omitted, the velocities immediately before and after contact follow from the initial height <var>h<sub>i</sub></var> and the chosen rebound height <var>h<sub>f</sub></var>.</p>
+      <p class="formula"><var>v</var><sub>in</sub> = −√(2<var>g</var><var>h<sub>i</sub></var>), &nbsp; <var>v</var><sub>out</sub> = +√(2<var>g</var><var>h<sub>f</sub></var>)</p>
+      <p>During contact, the net impulse from the upward normal force and downward gravity equals the change in momentum. Over the contact duration <var>T</var>, this gives:</p>
+      <p class="formula">(<var>N</var><sub>avg</sub> − <var>m</var><var>g</var>)<var>T</var> = <var>m</var>(<var>v</var><sub>out</sub> − <var>v</var><sub>in</sub>)<br>
+        <var>N</var><sub>avg</sub> = <var>m</var><var>g</var> + <var>m</var>(<var>v</var><sub>out</sub> − <var>v</var><sub>in</sub>)/<var>T</var></p>
+      <h2>Contact approximation</h2>
+      <p>The model applies the average normal force throughout contact, so the velocity changes linearly. The marker stays at the surface as a visual approximation. During this interval, the displayed height is schematic and its derivative does not give the displayed velocity. A real collision involves deformation and a force that varies over time.</p>
+      <p>The rebound height prescribes the outgoing speed. A rebound higher than the release point requires an energy input. A zero rebound height ends the run at the surface after contact, where the supporting normal force <var>N</var> balances gravity.</p>
+      <p>The force arrows share a compressed logarithmic scale to keep gravity visible during contact. The velocity arrow has its own linear scale. Use the state panel to compare signed values in SI units.</p>
+    </section>
+  </main>
+</body>
+</html>
