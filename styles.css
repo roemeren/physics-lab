@@ -61,6 +61,7 @@ p { margin: 0 0 1rem; }
 .topic { max-width: 38rem; }
 .topic + .topic { margin-top: 1.5rem; }
 .sim-link { display: block; text-decoration: none; }
+.sim-link + .sim-link { margin-top: .75rem; }
 .sim-link:hover h3 { text-decoration: underline; }
 .sim-link p { color: var(--muted); margin: 0; }
 button, select, input { font: inherit; }

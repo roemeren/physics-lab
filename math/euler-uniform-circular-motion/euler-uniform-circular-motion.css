@@ -1,0 +1,28 @@
+.circular-scene { height: clamp(17rem, 62vw, 27rem); }
+.circular-legend .dashed-key::before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  margin-right: .35rem;
+  border-top: 2px dashed currentColor;
+  vertical-align: .25rem;
+}
+.circular-sidebar .control { margin-bottom: .25rem; }
+.circular-sidebar select { width: 100%; }
+.circular-toggles, #time-settings { margin-block: .85rem; }
+.circular-toggles label {
+  display: flex;
+  align-items: flex-start;
+  gap: .45rem;
+  padding-block: .25rem;
+}
+.circular-toggles input {
+  margin: .35em 0 0;
+  accent-color: var(--accent);
+}
+.control-note { color: var(--muted); font-size: .9rem; margin: .25rem 0 0; }
+.circular-sidebar input[type="range"], .timeline > input { min-height: 1.75rem; }
+.circular-readings { font-size: .94rem; }
+.circular-readings dl { grid-template-columns: minmax(0, 1fr) auto; }
+.circular-readings dd { white-space: nowrap; }
+.related-simulation { margin: 1rem 0 0; }
