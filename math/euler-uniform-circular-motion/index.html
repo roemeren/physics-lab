@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Derive Euler's formula from the geometry of uniform circular motion in the complex plane.">
+  <title>Euler's Formula from Uniform Circular Motion | Physics Lab</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="euler-uniform-circular-motion.css">
+  <script defer src="../../theme.js"></script>
+  <script defer src="euler-uniform-circular-motion.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="../../index.html">Physics Lab</a>
+      <button id="theme" type="button">Dark mode</button>
+    </nav>
+  </header>
+  <main>
+    <h1>Euler's Formula from Uniform Circular Motion</h1>
+    <p class="intro">Follow a point around the unit circle and use the direction and length of its tangent vector to discover Euler’s formula.</p>
+
+    <div class="panel workspace">
+      <section aria-labelledby="plane">
+        <h2 id="plane">Complex plane</h2>
+        <canvas class="scene circular-scene" id="scene" role="img" aria-label="Unit circle with counterclockwise motion, position and tangent vectors, and a right-angle marker. Current values are listed under Instantaneous state."></canvas>
+        <div class="legend circular-legend" aria-label="Vector legend">
+          <span class="normal-color"><b>z</b> Position</span>
+          <span class="velocity-color"><b>z′</b> Tangent derivative</span>
+          <span class="velocity-color dashed-key" id="translated-key">Translated derivative</span>
+          <span class="gravity-color dashed-key" id="projection-key">Projections</span>
+        </div>
+        <div class="timeline">
+          <div class="timeline-heading">
+            <label for="parameter" id="parameter-label">Angle <var>x</var></label>
+            <output id="parameter-value" for="parameter" aria-live="off"></output>
+          </div>
+          <input id="parameter" type="range" min="0" max="6.283185307179586" value="0" step="any">
+        </div>
+        <div class="transport" role="group" aria-label="Playback">
+          <button class="primary" id="play" type="button">Play</button>
+          <button id="pause" type="button" disabled>Pause</button>
+          <button id="reset" type="button">Reset</button>
+          <div class="playback-speed">
+            <label for="speed">Playback speed</label>
+            <select id="speed">
+              <option value=".25">0.25×</option>
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <div class="circular-sidebar">
+        <section aria-labelledby="parameters">
+          <h2 id="parameters">Parameters</h2>
+          <label class="control" for="mode">Parametrization</label>
+          <select id="mode">
+            <option value="angle">Angle x (radians)</option>
+            <option value="time">Time t (seconds)</option>
+          </select>
+          <div id="time-settings" hidden>
+            <label class="control" for="omega">
+              <span>Angular velocity ω <output id="omega-value" for="omega"></output></span>
+            </label>
+            <input id="omega" type="range" min=".25" max="2" step=".05" value="1" aria-describedby="omega-hint">
+            <p class="control-note" id="omega-hint">Changing ω starts a new run at <var>t</var> = 0.</p>
+          </div>
+          <div class="circular-toggles">
+            <label><input id="projections" type="checkbox" checked> Show real and imaginary projections</label>
+            <label><input id="translated" type="checkbox" checked> Show derivative at the origin</label>
+          </div>
+        </section>
+
+        <section class="readings circular-readings" aria-labelledby="instantaneous-state">
+          <h2 id="instantaneous-state">Instantaneous state</h2>
+          <p id="derivative-note">The prime denotes differentiation with respect to angle.</p>
+          <dl>
+            <dt>Angle <var>x</var></dt><dd id="angle"></dd>
+            <dt class="normal-color">Position <var>z</var></dt><dd class="normal-color" id="position"></dd>
+            <dt class="velocity-color">Derivative <var>z′</var></dt><dd class="velocity-color" id="derivative"></dd>
+            <dt>Magnitude |<var>z</var>|</dt><dd id="position-magnitude"></dd>
+            <dt>Magnitude |<var>z′</var>|</dt><dd id="derivative-magnitude"></dd>
+            <dt>Dot product <var>z</var> · <var>z′</var></dt><dd id="dot-product"></dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel explanation" aria-labelledby="model">
+      <h2 id="model">From a tangent vector to Euler’s formula</h2>
+      <p>Start at 1 on the real axis and move counterclockwise around the unit circle. At angle <var>x</var>, the real and imaginary coordinates are cos <var>x</var> and sin <var>x</var>.</p>
+      <p class="formula"><var>z</var>(<var>x</var>) = cos <var>x</var> + <var>i</var> sin <var>x</var></p>
+
+      <p>The derivative points along the tangent, perpendicular to the radius and in the direction of increasing <var>x</var>. Multiplication by <var>i</var> sends a point (<var>a</var>, <var>b</var>) to (−<var>b</var>, <var>a</var>), a 90° counterclockwise rotation. Thus the tangent has the direction of <var>iz</var>, with a positive length factor <var>k</var>.</p>
+      <p class="formula">d<var>z</var>/d<var>x</var> = <var>kiz</var></p>
+      <p>On a unit circle the arc length swept out equals the angle in radians. A small increase Δ<var>x</var> moves the point along an arc of length Δ<var>x</var>, and the chord-to-arc length ratio tends to 1 as Δ<var>x</var> tends to zero. The magnitude of d<var>z</var>/d<var>x</var> is therefore 1. Since |<var>iz</var>| = 1, we get <var>k</var> = 1.</p>
+
+      <p>Differentiating the two coordinates confirms the geometric result.</p>
+      <p class="formula">
+        d<var>z</var>/d<var>x</var> = −sin <var>x</var> + <var>i</var> cos <var>x</var><br>
+        = <var>i</var>[cos <var>x</var> + <var>i</var> sin <var>x</var>]<br>
+        = <var>iz</var>
+      </p>
+
+      <p>The motion now has a differential equation and an initial condition.</p>
+      <p class="formula">d<var>z</var>/d<var>x</var> = <var>iz</var>, &nbsp; <var>z</var>(0) = 1</p>
+      <p>Define the complex exponential by the convergent series exp(<var>w</var>) = ∑<sub>n≥0</sub> <var>w</var><sup>n</sup>/<var>n</var>!. Differentiating the series gives exp′(<var>w</var>) = exp(<var>w</var>), and its value at zero is 1. So exp(<var>ix</var>) satisfies the same equation and initial condition. By uniqueness, it equals the position on the circle, giving Euler’s formula.</p>
+      <p class="formula">
+        <var>z</var>(<var>x</var>) = exp(<var>ix</var>)<br>
+        <strong>exp(<var>ix</var>) = cos <var>x</var> + <var>i</var> sin <var>x</var></strong>
+      </p>
+
+      <h3>Motion in physical time</h3>
+      <p>For a constant positive angular velocity <var>ω</var>, the angle after <var>t</var> seconds is <var>x</var> = <var>ωt</var>. The chain rule multiplies the angle derivative by d<var>x</var>/d<var>t</var> = <var>ω</var>.</p>
+      <p class="formula">
+        <var>z</var>(<var>t</var>) = cos(<var>ωt</var>) + <var>i</var> sin(<var>ωt</var>)<br>
+        d<var>z</var>/d<var>t</var> = <var>iωz</var><br>
+        <var>z</var>(<var>t</var>) = exp(<var>iωt</var>)
+      </p>
+      <p>Multiplication by <var>i</var> gives the direction of the velocity. On the unit circle, <var>ω</var> gives its magnitude. The plot uses the same fixed scale on both axes, so the tangent length changes with <var>ω</var> in time mode. The playback speed only changes how quickly you watch the run. The slider covers one revolution.</p>
+
+      <details class="model-assumptions">
+        <summary>Assumptions and mathematical justification</summary>
+        <p>The circle has unit radius. Motion starts at <var>z</var>(0) = 1 and proceeds counterclockwise. The angle <var>x</var> is measured in radians. In time mode, <var>ω</var> is positive and constant throughout each run.</p>
+        <p>The angle derivative has magnitude one position unit per radian. The physical time derivative has magnitude <var>ω</var> position units per second when <var>ω</var> is expressed in rad/s.</p>
+        <p>Writing <var>z</var> = <var>a</var> + <var>ib</var> turns d<var>z</var>/d<var>x</var> = <var>iz</var> into the real linear system <var>a</var>′ = −<var>b</var>, <var>b</var>′ = <var>a</var>. Its coefficients are constant, so a given initial point determines a unique solution for all <var>x</var>. The time equation has the same property, with both right-hand sides multiplied by <var>ω</var>.</p>
+      </details>
+      <p class="related-simulation">See also <a href="../taylor-series/index.html">Taylor Series &amp; Euler's Formula</a> to explore the series term by term.</p>
+    </section>
+  </main>
+</body>
+</html>
