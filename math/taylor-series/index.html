@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build Taylor series term by term and explore Euler's formula with interactive graphs and vectors.">
+  <title>Taylor Series &amp; Euler's Formula | Physics Lab</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="taylor-series.css">
+  <script defer src="../../theme.js"></script>
+  <script defer src="taylor-series.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="../../index.html">Physics Lab</a>
+      <button id="theme" type="button">Dark mode</button>
+    </nav>
+  </header>
+  <main>
+    <h1>Taylor Series &amp; Euler's Formula</h1>
+    <p class="intro">Add Taylor terms head to tail and compare each partial sum with the exact function. For <var>e</var><sup><var>ix</var></sup>, watch the approximation trace out the unit circle.</p>
+
+    <div class="panel">
+      <div class="series-functions transport" role="group" aria-label="Function">
+        <button type="button" data-function="complex" aria-label="Complex exponential" aria-pressed="true">e<sup>ix</sup></button>
+        <button type="button" data-function="exp" aria-label="Real exponential" aria-pressed="false">e<sup>x</sup></button>
+        <button type="button" data-function="cos" aria-label="Cosine" aria-pressed="false">cos x</button>
+        <button type="button" data-function="sin" aria-label="Sine" aria-pressed="false">sin x</button>
+      </div>
+      <p class="formula" id="series-formula"></p>
+
+      <div class="workspace series-workspace">
+        <aside class="series-controls" aria-labelledby="parameters">
+          <h2 id="parameters">Parameters</h2>
+          <label class="control" for="x">
+            <span><span>Value of <var>x</var></span> <output id="x-value" for="x"></output></span>
+          </label>
+          <input id="x" type="range" min="-3.141592653589793" max="3.141592653589793" step="any">
+          <div class="transport series-presets" id="presets" role="group" aria-label="Preset values of x"></div>
+          <label class="control" for="terms">
+            <span>Number of terms <output id="term-count" for="terms"></output></span>
+          </label>
+          <input id="terms" type="range" min="1" max="16" value="12">
+          <div class="transport series-transport" role="group" aria-label="Animation">
+            <button class="primary" id="vary" type="button">Vary x</button>
+            <button id="build" type="button">Build series</button>
+            <button id="reset" type="button">Reset</button>
+          </div>
+          <label class="control" for="zoom">
+            <span>Manual zoom <output id="zoom-value" for="zoom"></output></span>
+          </label>
+          <input id="zoom" type="range" min=".5" max="3" step=".1" value="1">
+          <div class="series-toggles">
+            <label><input id="vectors" type="checkbox" checked> Term vectors</label>
+            <label><input id="exact-reference" type="checkbox" checked> Exact reference</label>
+          </div>
+
+          <section class="readings series-readings" aria-labelledby="values">
+            <h2 id="values">Current values</h2>
+            <dl>
+              <dt>Taylor approximation</dt>
+              <dd id="approximation"></dd>
+              <dt>Exact value</dt>
+              <dd id="exact-value"></dd>
+              <dt>Absolute error</dt>
+              <dd id="error"></dd>
+              <dt>Largest term magnitude</dt>
+              <dd id="largest-term"></dd>
+            </dl>
+          </section>
+        </aside>
+
+        <div class="series-plots">
+          <section class="series-vector-view" aria-labelledby="vectors-title">
+            <h2 id="vectors-title">Complex plane</h2>
+            <canvas class="scene series-vector-plot" id="vector-plot" role="img" aria-label="Head-to-tail Taylor term vectors and the approximation in the complex plane. Numerical terms and partial sums are available below."></canvas>
+            <div class="legend" aria-label="Vector plot legend">
+              <span class="velocity-color series-term-key" id="first-term-key">Real terms</span>
+              <span class="gravity-color series-term-key" id="second-term-key">Imaginary terms</span>
+              <span class="normal-color series-solid-key">Taylor approximation</span>
+              <span class="series-dashed-key" id="vector-exact-key">Exact unit circle and value</span>
+            </div>
+          </section>
+          <section class="series-graph-view" aria-labelledby="graph-title">
+            <h2 id="graph-title">Function graph</h2>
+            <canvas class="scene series-function-plot" id="function-plot" role="img" aria-label="Taylor approximation and exact function over the full domain, with markers at the selected x. Current values are listed in the simulation."></canvas>
+            <div class="legend" aria-label="Function graph legend">
+              <span class="normal-color series-solid-key" id="graph-first-key">Real part</span>
+              <span class="gravity-color series-solid-key" id="graph-second-key">Imaginary part</span>
+              <span class="series-dashed-key" id="graph-exact-key">Exact reference</span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <details class="model-assumptions series-terms" id="term-details">
+        <summary>Individual terms and partial sums</summary>
+        <div class="series-table">
+          <table>
+            <thead>
+              <tr><th scope="col">Term</th><th scope="col">Degree</th><th scope="col">Value</th><th scope="col">Partial sum</th></tr>
+            </thead>
+            <tbody id="term-rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <section class="panel explanation" aria-labelledby="model">
+      <h2 id="model">How the four series fit together</h2>
+      <p>The Taylor series for <var>e</var><sup><var>x</var></sup> about zero has terms <var>x</var><sup><var>k</var></sup>/<var>k</var>!. Replace <var>x</var> with <var>ix</var> to get the complex exponential. The powers of <var>i</var> cycle through 1, <var>i</var>, −1, and −<var>i</var>, so the even powers of <var>x</var> give cosine and the odd powers give <var>i</var> times sine.</p>
+      <p class="formula">
+        e<sup>ix</sup> = (1 − x²/2! + x⁴/4! − ⋯) + i(x − x³/3! + x⁵/5! − ⋯)<br>
+        e<sup>ix</sup> = cos x + i sin x
+      </p>
+      <p>The exact point (cos <var>x</var>, sin <var>x</var>) stays on the unit circle because cos² <var>x</var> + sin² <var>x</var> = 1. The angle <var>x</var> is in radians. The term count gives the number of displayed summands, so a sine or cosine series with the same term count reaches a higher degree than either exponential.</p>
+      <p>For complex values, the absolute error is the straight-line distance between the approximate and exact points. For real values, it is the absolute difference.</p>
+      <p>Manual zoom scales the vector view and the vertical axis of the function graph. The graph always spans −π to π for the complex exponential, cosine, and sine, and −1.5 to 1.5 for the real exponential.</p>
+      <p>The geometric visualization is inspired by Tristan Needham's <cite>Visual Complex Analysis</cite>.</p>
+    </section>
+  </main>
+</body>
+</html>

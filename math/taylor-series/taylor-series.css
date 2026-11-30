@@ -1,0 +1,82 @@
+.series-functions { margin-top: 0; }
+.series-functions button {
+  min-width: 4.25rem;
+  font-weight: 650;
+}
+.series-functions [aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+.series-workspace {
+  grid-template-areas: "plots controls";
+  gap: clamp(1rem, 3vw, 1.5rem);
+}
+.series-controls { grid-area: controls; }
+.series-plots { grid-area: plots; }
+.series-plots section + section { margin-top: 1.25rem; }
+.series-vector-plot { height: clamp(20rem, 45vw, 25rem); }
+.series-function-plot { height: clamp(15rem, 36vw, 19rem); }
+.series-controls .control { margin-bottom: 0; }
+.series-controls input[type="range"] {
+  display: block;
+  min-height: 1.75rem;
+}
+.series-presets, .series-transport { gap: .4rem; }
+.series-presets button { min-width: 2.75rem; }
+.series-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .85rem;
+  margin-block: .65rem 1rem;
+}
+.series-toggles label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  gap: .3rem;
+}
+.series-toggles input { accent-color: var(--accent); }
+.series-readings dl {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: 0;
+}
+.series-readings dd { overflow-wrap: anywhere; }
+.series-term-key::before, .series-solid-key::before, .series-dashed-key::before {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  margin-right: .35rem;
+  border-top: 2px solid currentColor;
+  vertical-align: .25em;
+}
+.series-term-key::before { content: "→"; border: none; vertical-align: baseline; }
+.series-dashed-key::before { border-top-style: dashed; }
+.series-terms { margin-top: 1rem; }
+.series-table { overflow-x: auto; }
+.series-table table {
+  width: 100%;
+  margin-bottom: .75rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.series-table th, .series-table td {
+  padding: .4rem .5rem;
+  text-align: left;
+  white-space: nowrap;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 49rem) {
+  .series-workspace { grid-template-areas: "vectors" "controls" "graph"; }
+  .series-plots { display: contents; }
+  .series-vector-view { grid-area: vectors; }
+  .series-graph-view { grid-area: graph; }
+  .series-plots section + section { margin-top: 0; }
+}
+@media (max-width: 32rem) {
+  .series-functions { gap: .4rem; }
+  .series-functions button { min-width: 3.4rem; }
+  .series-table table { font-size: .875rem; }
+  .series-table th, .series-table td { padding-inline: .3rem; }
+  .series-table tr > :last-child { white-space: normal; }
+}
