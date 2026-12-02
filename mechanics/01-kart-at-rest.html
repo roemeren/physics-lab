@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore conservation of horizontal momentum with a kart and a bowling ball.">
+  <title>Kart at rest | Physics Lab</title>
+  <style>
+    /* Physics Lab palette and layout, inlined for offline use. */
+    :root {
+      color-scheme: dark;
+      --bg: #101820; --panel: #19252f; --ink: #edf5f9; --muted: #afc1cf;
+      --line: #435768; --accent: #75e0ca; --scene: #14212c;
+      --velocity: #9abaff; --ball: #ffc184; --grid: #243746;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3f5f8; --panel: #fff; --ink: #172837; --muted: #4e6475;
+      --line: #c9d5df; --accent: #006b61; --scene: #eaf3f6;
+      --velocity: #315caa; --ball: #91440a; --grid: #d7e5ea;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+    header { background: var(--panel); border-bottom: 1px solid var(--line); }
+    nav, main { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+    nav { min-height: 4rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    .brand { color: var(--ink); font-weight: 800; text-decoration: none; }
+    main { padding-block: clamp(1.5rem, 4vw, 3rem); }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2.4rem, 7vw, 4.8rem); line-height: 1.05; letter-spacing: -.055em; }
+    h2 { font-size: 1.15rem; line-height: 1.3; }
+    .step { color: var(--accent); font-weight: 700; font-size: .9rem; margin-bottom: .45rem; }
+    .intro { color: var(--muted); font-size: 1.12rem; margin: .7rem 0 1.5rem; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(17rem, 1fr); gap: 1rem; align-items: start; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(.85rem, 2vw, 1.25rem); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+    .phase { background: var(--scene); color: var(--muted); border: 1px solid var(--line); border-radius: 1rem; padding: .2rem .65rem; font-size: .88rem; font-weight: 700; }
+    .phase[data-after="true"] { color: var(--accent); border-color: var(--accent); }
+    canvas { display: block; width: 100%; height: clamp(14rem, 34vw, 21rem); background: var(--scene); border: 1px solid var(--line); border-radius: .65rem; margin-block: .8rem; }
+    button, input, select { font: inherit; }
+    button, select { min-height: 2.75rem; padding: .35rem .75rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: .45rem; }
+    button, select, input[type="range"] { cursor: pointer; }
+    button.primary { color: var(--bg); background: var(--accent); border-color: var(--accent); font-weight: 750; min-width: 5.2rem; }
+    button:hover, select:hover { border-color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .transport { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .playback { margin-left: auto; display: flex; gap: .45rem; align-items: center; }
+    .timeline { margin-block: .85rem; }
+    .timeline label, .timeline output, .playback label { color: var(--muted); font-size: .9rem; }
+    input[type="range"] { width: 100%; min-height: 1.5rem; accent-color: var(--accent); margin: .15rem 0 0; }
+    .time-track { position: relative; }
+    .time-track::before {
+      content: ""; pointer-events: none; position: absolute; inset: .72rem .5rem auto; height: .4rem; border-radius: .5rem;
+      background: linear-gradient(to right, var(--line) var(--throw-position), var(--velocity) var(--throw-position));
+    }
+    .time-track input {
+      appearance: none; position: relative; display: block; background: transparent;
+    }
+    .time-track input::-webkit-slider-thumb {
+      appearance: none; width: 1rem; height: 1rem; border: 2px solid var(--panel); border-radius: 50%; background: var(--ink);
+    }
+    .time-track input::-moz-range-thumb {
+      box-sizing: border-box; width: 1rem; height: 1rem; border: 2px solid var(--panel); border-radius: 50%; background: var(--ink);
+    }
+    .time-track input::-moz-range-track { background: transparent; }
+    .timeline-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; color: var(--muted); font-size: .85rem; }
+    .timeline-key span::before { content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--line); margin-right: .4rem; }
+    .timeline-key span:last-child::before { background: var(--velocity); }
+    .control { display: block; margin-top: .9rem; font-size: .95rem; }
+    output, dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .control output { color: var(--accent); font-weight: 700; }
+    .readings { border-top: 1px solid var(--line); margin-top: .85rem; padding-top: .85rem; }
+    .readings p { color: var(--muted); font-size: .9rem; margin-top: .25rem; }
+    dl { display: grid; grid-template-columns: 1fr auto; margin: .4rem 0 0; font-size: .92rem; }
+    dt, dd { border-bottom: 1px solid var(--line); padding-block: .32rem; }
+    dd { margin: 0; text-align: right; padding-left: .4rem; font-weight: 650; }
+    .ball { color: var(--ball); }
+    .kart { color: var(--velocity); }
+    .explanation { margin-top: 1rem; }
+    .explanation p { margin-top: .65rem; max-width: 78ch; }
+    .formula { background: var(--scene); border-left: 3px solid var(--accent); padding: .55rem .85rem; }
+    @media (max-width: 49rem) { .workspace { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="../index.html">Physics Lab</a>
+      <button id="theme" type="button">Light mode</button>
+    </nav>
+  </header>
+  <main>
+    <p class="step">Rocket equation · Step 1</p>
+    <h1>Kart at rest</h1>
+    <p class="intro">Throw one ball backward and see how a stationary kart recoils.</p>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="motion">
+        <div class="row">
+          <h2 id="motion">Motion</h2>
+          <span class="phase" id="phase" role="status">Before the throw</span>
+        </div>
+        <canvas id="scene" role="img" aria-label="Side view of a person on a kart. After the throw, one ball moves left and the kart moves right. Signed velocities appear in the ground-frame readouts."></canvas>
+        <div class="transport">
+          <button class="primary" id="play" type="button">Play</button>
+          <button id="reset" type="button">Reset</button>
+          <div class="playback">
+            <label for="speed">Playback</label>
+            <select id="speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="row">
+            <label for="time">Simulation time</label>
+            <output id="time-value" for="time" aria-live="off">0.00 s</output>
+          </div>
+          <div class="time-track">
+            <input id="time" type="range" min="0" max="7" step="0.01" value="0">
+          </div>
+          <div class="timeline-key" aria-hidden="true">
+            <span>At rest</span><span>Throw at 1.20 s · Recoil</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="parameters">
+        <h2 id="parameters">Parameters</h2>
+        <label class="control">
+          <span class="row"><span>Person + empty kart</span><output id="kart-mass-value" for="kart-mass">70 kg</output></span>
+          <input id="kart-mass" type="range" min="45" max="150" step="1" value="70">
+        </label>
+        <label class="control">
+          <span class="row"><span>Ball mass</span><output id="ball-mass-value" for="ball-mass">6 kg</output></span>
+          <input id="ball-mass" type="range" min="2" max="8" step="0.5" value="6">
+        </label>
+        <label class="control">
+          <span class="row"><span>Backward throw speed</span><output id="throw-speed-value" for="throw-speed">8 m/s</output></span>
+          <input id="throw-speed" type="range" min="2" max="12" step="0.5" value="8" aria-describedby="frame-note">
+        </label>
+        <label class="control">
+          <span class="row"><span>Initial ball count</span><output id="ball-count-value" for="ball-count">4</output></span>
+          <input id="ball-count" type="range" min="1" max="8" step="1" value="4">
+        </label>
+        <section class="readings" aria-labelledby="readings-title">
+          <h2 id="readings-title">Ground-frame readouts</h2>
+          <p id="frame-note">Right is positive. Arrow lengths are fixed.</p>
+          <dl>
+            <dt class="kart">Kart velocity</dt><dd class="kart" id="kart-velocity">0.00 m/s</dd>
+            <dt class="ball">Selected ball velocity</dt><dd class="ball" id="ball-velocity">0.00 m/s</dd>
+            <dt>Kart system mass</dt><dd id="remaining-mass">94 kg</dd>
+            <dt>Total momentum</dt><dd id="momentum">0 kg·m/s</dd>
+          </dl>
+        </section>
+      </section>
+    </div>
+
+    <section class="panel explanation" aria-labelledby="model">
+      <h2 id="model">Conservation of horizontal momentum</h2>
+      <p>The person, kart, and all the balls start at rest, so their total horizontal momentum is zero. The throw is an instantaneous internal interaction. With friction and other external horizontal forces ignored, conservation of horizontal momentum alone gives the recoil speed.</p>
+      <p class="formula">0 = <var>M</var><sub>after</sub><var>V</var> − <var>m</var><var>u</var>, &nbsp; so &nbsp; <var>V</var> = <var>m</var><var>u</var> / <var>M</var><sub>after</sub></p>
+      <p class="formula"><var>M</var><sub>after</sub> = <var>M</var><sub>kart</sub> + (<var>N</var> − 1)<var>m</var></p>
+      <p>Here <var>u</var> is the ball’s backward speed measured from the ground, <var>m</var> is the mass of one ball, and <var>N</var> is the starting number of balls. The drawing shows horizontal motion at a fixed height. <var>M</var><sub>kart</sub> includes the person and the empty kart. Ejecting one ball is the first step toward understanding recoil and the rocket equation.</p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const THROW_TIME = 1.2;
+      const END_TIME = 7;
+      const MAX_PIXELS_PER_METRE = 112;
+      const byId = id => document.getElementById(id);
+      const canvas = byId('scene');
+      const ctx = canvas.getContext('2d');
+      const play = byId('play');
+      const time = byId('time');
+      const phase = byId('phase');
+      const playback = byId('speed');
+      const theme = byId('theme');
+      const inputs = [
+        { id: 'kart-mass', unit: ' kg' },
+        { id: 'ball-mass', unit: ' kg' },
+        { id: 'throw-speed', unit: ' m/s' },
+        { id: 'ball-count', unit: '' }
+      ];
+
+      let parameters;
+      let elapsed = 0;
+      let animationFrame = null;
+      let previousTimestamp = null;
+      let width;
+      let height;
+      let colors;
+
+      // Solve the two phases directly from time. Seeking and replay use the same model.
+      function getState(t, { kartMass, ballMass, throwSpeed, ballCount }) {
+        const afterThrow = t >= THROW_TIME;
+        const remainingCount = ballCount - Number(afterThrow);
+        const remainingMass = kartMass + remainingCount * ballMass;
+        const kartVelocity = afterThrow ? ballMass * throwSpeed / remainingMass : 0;
+        const ballVelocity = afterThrow ? -throwSpeed : 0;
+        const coastTime = Math.max(0, t - THROW_TIME);
+        return {
+          afterThrow, remainingCount, remainingMass, kartVelocity, ballVelocity,
+          kartPosition: kartVelocity * coastTime,
+          ballPosition: ballVelocity * coastTime,
+          momentum: remainingMass * kartVelocity + ballMass * ballVelocity
+        };
+      }
+
+      function line(x1, y1, x2, y2, color, weight = 1) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = weight;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      function circle(x, y, radius, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function box(x, y, w, h, radius, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, radius);
+        ctx.fill();
+      }
+
+      function label(text, x, y, color, font = '600 13px system-ui') {
+        ctx.fillStyle = color;
+        ctx.font = font;
+        ctx.fillText(text, x, y);
+      }
+
+      function drawBall(x, y, radius, color, rotation = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        circle(0, 0, radius, color);
+        circle(-radius * .3, -radius * .3, radius * .14, colors.scene);
+        circle(radius * .21, -radius * .27, radius * .14, colors.scene);
+        circle(-radius * .03, radius * .18, radius * .14, colors.scene);
+        ctx.restore();
+      }
+
+      function drawKart(x, ground, scale, count, displacement, afterThrow) {
+        ctx.save();
+        ctx.translate(x, ground);
+        ctx.scale(scale, scale);
+
+        // Wheels rotate with the ground-frame displacement.
+        const wheelAngle = displacement / (12 * scale);
+        for (const wheelX of [-47, 49]) {
+          circle(wheelX, -12, 12, colors.ink);
+          circle(wheelX, -12, 7, colors.line);
+          line(wheelX - 5 * Math.cos(wheelAngle), -12 - 5 * Math.sin(wheelAngle),
+            wheelX + 5 * Math.cos(wheelAngle), -12 + 5 * Math.sin(wheelAngle), colors.ink, 1.5);
+        }
+        box(-69, -34, 138, 16, 5, colors.accent);
+        box(-57, -38, 63, 8, 2, colors.line);
+        line(-59, -35, -59, -59, colors.muted, 2);
+        line(7, -35, 7, -50, colors.muted, 2);
+        const cargoCount = afterThrow ? count : count - 1;
+        for (let i = 0; i < cargoCount; i += 1) {
+          drawBall(-49 + (i % 4) * 15, -45 - Math.floor(i / 4) * 14, 6.5, colors.velocity);
+        }
+
+        // The seated pose is schematic. The ball starts at the outstretched hand.
+        line(20, -35, 14, -58, colors.line, 6);
+        box(18, -42, 18, 8, 3, colors.muted);
+        line(24, -45, 44, -44, colors.ink, 8);
+        line(44, -44, 54, -34, colors.ink, 7);
+        line(24, -48, 23, -69, colors.velocity, 15);
+        line(22, -66, 4, -67, colors.velocity, 6);
+        line(4, -67, -10, -75, colors.velocity, 5);
+        if (!afterThrow) drawBall(-15, -80, 6.5, colors.ball);
+        circle(24, -82, 11, colors.ink);
+        box(23, -85, 13, 6, 2, colors.scene);
+        line(52, -33, 48, -53, colors.muted, 3);
+        line(43, -56, 52, -56, colors.muted, 3);
+        ctx.restore();
+      }
+
+      function drawVelocity(text, objectX, y, direction, color) {
+        ctx.font = '600 13px system-ui';
+        const labelWidth = ctx.measureText(text).width;
+        const arrowWidth = 37;
+        const left = Math.max(12, Math.min(objectX - labelWidth / 2, width - labelWidth - 12));
+        const start = direction > 0 ? left : left + arrowWidth;
+        const tip = start + direction * arrowWidth;
+        line(start, y, tip, y, color, 2.5);
+        line(tip, y, tip - direction * 7, y - 5, color, 2.5);
+        line(tip, y, tip - direction * 7, y + 5, color, 2.5);
+        label(text, left, y - 10, color);
+      }
+
+      function draw(state) {
+        const scale = Math.min(1, width / 360, height / 250);
+        const pixelsPerMetre = MAX_PIXELS_PER_METRE * Math.max(.5, Math.min(1, width / 600));
+        const ground = Math.round(height * .76);
+        const origin = width * .42;
+        const kartDisplacement = state.kartPosition * pixelsPerMetre;
+        // Pan along the track after the kart nears the edge, while velocities stay in the ground frame.
+        const camera = Math.max(0, origin + kartDisplacement - (width - 80 * scale));
+        const kartX = origin + kartDisplacement - camera;
+        const ballX = origin - 15 * scale + state.ballPosition * pixelsPerMetre - camera;
+        const ballY = ground - 80 * scale;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.lineCap = 'round';
+        for (let x = -(camera % 28); x < width; x += 28) {
+          line(x, 0, x, ground, colors.grid);
+        }
+        for (let y = ground - 28; y > 0; y -= 28) {
+          line(0, y, width, y, colors.grid);
+        }
+        box(0, ground, width, height - ground, 0, colors.bg);
+        line(0, ground, width, ground, colors.muted, 2);
+
+        // Track ticks are fixed in the world and spaced one metre apart.
+        const firstMetre = Math.ceil((camera - origin) / pixelsPerMetre);
+        for (let metre = firstMetre; ; metre += 1) {
+          const tickX = origin + metre * pixelsPerMetre - camera;
+          if (tickX > width) break;
+          line(tickX, ground + 1, tickX, ground + 9, colors.muted);
+          label(metre + ' m', tickX + 3, ground + 24, colors.muted, '12px system-ui');
+        }
+
+        drawKart(kartX, ground, scale, state.remainingCount, kartDisplacement, state.afterThrow);
+        if (state.afterThrow) {
+          if (ballX >= -7) drawBall(ballX, ballY, 6.5 * scale, colors.ball);
+          const arrowY = ground - 112 * scale;
+          drawVelocity(ballX >= -7 ? 'Ball' : 'Ball offscreen', ballX, arrowY, -1, colors.ball);
+          drawVelocity('Kart', kartX, arrowY - 38, 1, colors.velocity);
+        }
+      }
+
+      function signedVelocity(value) {
+        const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+        return sign + Math.abs(value).toFixed(2) + ' m/s';
+      }
+
+      function render() {
+        const state = getState(elapsed, parameters);
+        const phaseText = state.afterThrow ? 'After the throw' : 'Before the throw';
+        if (phase.textContent !== phaseText) phase.textContent = phaseText;
+        phase.dataset.after = state.afterThrow;
+        time.value = elapsed;
+        byId('time-value').textContent = elapsed.toFixed(2) + ' s';
+        byId('kart-velocity').textContent = signedVelocity(state.kartVelocity);
+        byId('ball-velocity').textContent = signedVelocity(state.ballVelocity);
+        byId('remaining-mass').textContent = state.remainingMass + ' kg';
+        byId('momentum').textContent = Math.abs(state.momentum) < 1e-10
+          ? '0 kg·m/s' : state.momentum.toFixed(2) + ' kg·m/s';
+        draw(state);
+      }
+
+      // Advance simulation time on animation frames and retain the terminal frame.
+      function tick(timestamp) {
+        if (previousTimestamp !== null) {
+          const delta = Math.min((timestamp - previousTimestamp) / 1000, .1);
+          elapsed = Math.min(END_TIME, elapsed + delta * Number(playback.value));
+        }
+        previousTimestamp = timestamp;
+        render();
+        if (elapsed < END_TIME) {
+          animationFrame = requestAnimationFrame(tick);
+        } else {
+          pause();
+        }
+      }
+
+      function pause() {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+        previousTimestamp = null;
+        play.textContent = elapsed === END_TIME ? 'Replay' : 'Play';
+      }
+
+      function reset() {
+        elapsed = 0;
+        pause();
+        render();
+      }
+
+      function readParameters() {
+        const [kartMass, ballMass, throwSpeed, ballCount] = inputs.map(({ id, unit }) => {
+          const value = Number(byId(id).value);
+          byId(id + '-value').textContent = value + unit;
+          return value;
+        });
+        parameters = { kartMass, ballMass, throwSpeed, ballCount };
+      }
+
+      function resize() {
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+        render();
+      }
+
+      function applyTheme(selection) {
+        document.documentElement.dataset.theme = selection;
+        theme.textContent = selection === 'dark' ? 'Light mode' : 'Dark mode';
+        const style = getComputedStyle(document.documentElement);
+        colors = Object.fromEntries(
+          ['bg', 'ink', 'muted', 'line', 'accent', 'scene', 'velocity', 'ball', 'grid']
+            .map(name => [name, style.getPropertyValue('--' + name).trim()])
+        );
+      }
+
+      play.addEventListener('click', () => {
+        if (animationFrame !== null) {
+          pause();
+          return;
+        }
+        if (elapsed === END_TIME) reset();
+        play.textContent = 'Pause';
+        animationFrame = requestAnimationFrame(tick);
+      });
+      byId('reset').addEventListener('click', reset);
+      time.max = END_TIME;
+      time.parentElement.style.setProperty('--throw-position', (100 * THROW_TIME / END_TIME) + '%');
+      time.addEventListener('input', () => {
+        elapsed = Number(time.value);
+        pause();
+        render();
+      });
+      for (const { id } of inputs) {
+        byId(id).addEventListener('input', () => {
+          readParameters();
+          reset();
+        });
+      }
+      theme.addEventListener('click', () => {
+        const selection = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(selection);
+        try {
+          localStorage.setItem('physics-lab-theme', selection);
+        } catch {
+          // The theme still works if browser storage is unavailable.
+        }
+        render();
+      });
+
+      let savedTheme;
+      try {
+        savedTheme = localStorage.getItem('physics-lab-theme');
+      } catch {
+        // Use the default theme if browser storage is unavailable.
+      }
+      applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+      readParameters();
+      resize();
+      new ResizeObserver(resize).observe(canvas);
+    })();
+  </script>
+</body>
+</html>
