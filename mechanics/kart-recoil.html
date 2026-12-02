@@ -171,6 +171,19 @@
       font-size: 1.15rem;
     }
     .explanation .formula + .formula { margin-top: .5rem; }
+    .model-assumptions {
+      grid-column: 1 / -1;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: var(--bg);
+    }
+    .model-assumptions summary {
+      padding: .75rem 1rem;
+      color: var(--accent);
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .model-assumptions p { max-width: 78ch; margin: 0 1rem .85rem; }
     .note { font-size: .87rem; }
     @media (max-width: 48rem) {
       .workspace, .explanation { grid-template-columns: minmax(0, 1fr); }
@@ -267,13 +280,17 @@
       <div>
         <h2 id="momentum">Why the kart moves</h2>
         <p>Everything starts at rest, so total horizontal momentum is zero. The throw is an internal interaction. With no friction or other external horizontal forces, we use only conservation of horizontal momentum to find the kart’s recoil speed.</p>
-        <p>The throw is instantaneous in this model. The ball and kart then move at constant horizontal velocities. A single throw is a first step toward understanding recoil and the rocket equation.</p>
+        <p>Use the sliders to see how the momentum carried away by one ball and the mass left on the kart determine the recoil speed. That single recoil event is the starting point for the rocket equation, which describes how a rocket gains speed as it continuously expels exhaust and loses mass.</p>
       </div>
       <div>
         <p class="formula">0 = <var>M</var><sub>after</sub><var>V</var> − <var>m</var><var>u</var></p>
         <p class="formula"><var>V</var> = <var>mu</var>/<var>M</var><sub>after</sub>, where <var>M</var><sub>after</sub> = <var>M</var><sub>kart</sub> + (<var>N</var> − 1)<var>m</var></p>
-        <p class="note">Right is positive. The ball’s velocity is −<var>u</var> and the kart’s is +<var>V</var>. Arrow lengths indicate direction only.</p>
+        <p class="note">Right is positive. Immediately after the throw, the ball’s velocity is −<var>u</var> and the kart’s is +<var>V</var>. Arrow lengths indicate direction only.</p>
       </div>
+      <details class="model-assumptions">
+        <summary>Modelling assumptions and limitations</summary>
+        <p>The throw is a black box. The ball and kart change velocity instantly at release and then coast at constant horizontal velocities. You set the ball’s outgoing speed in the ground frame. The throwing force and the rider’s arm motion are left unspecified.</p>
+      </details>
     </section>
   </main>
 
@@ -429,14 +446,22 @@
         ctx.restore();
       }
 
-      function drawVelocityArrow(x, y, direction, color) {
+      function drawVelocityArrow(x, y, direction, color, label) {
+        ctx.font = '600 13px system-ui, sans-serif';
+        const halfWidth = Math.max(19, ctx.measureText(label).width / 2) + 6;
+        // Keep the label and its arrow together when they reach a canvas edge.
+        const center = Math.max(halfWidth, Math.min(view.width - halfWidth, x + direction * 18.5));
+        x = center - direction * 18.5;
         const end = x + direction * 37;
         line([[x, y], [end, y]], color, 2.5);
         line([[end - direction * 8, y - 5], [end, y], [end - direction * 8, y + 5]], color, 2.5);
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.fillText(label, center, y - 9);
       }
 
-      function drawScene(motion) {
-        const { width, origin, trackY, pixelsPerMetre, spriteScale, colors } = view;
+      function drawScene(motion, ballVelocity, kartVelocity) {
+        const { origin, trackY, pixelsPerMetre, spriteScale, colors } = view;
         const kartX = origin + pixelsPerMetre * motion.kartDisplacement;
         const ballX = origin - 57 * spriteScale + pixelsPerMetre * motion.ballDisplacement;
         drawTrack();
@@ -449,9 +474,9 @@
           ctx.scale(spriteScale, spriteScale);
           drawBall(0, 0);
           ctx.restore();
-          drawVelocityArrow(Math.max(43, ballX + 16), trackY - 75 * spriteScale, -1, colors.ball);
+          drawVelocityArrow(ballX + 16, trackY - 75 * spriteScale, -1, colors.ball, ballVelocity);
         }
-        drawVelocityArrow(Math.min(width - 43, kartX + 8), trackY - 114 * spriteScale, 1, colors.velocity);
+        drawVelocityArrow(kartX + 8, trackY - 114 * spriteScale, 1, colors.velocity, kartVelocity);
       }
 
       function measureView() {
@@ -476,14 +501,16 @@
 
       function render() {
         const motion = motionAt(time);
+        const ballVelocity = '−' + model.throwSpeed + ' m/s';
+        const kartVelocity = '+' + model.recoilSpeed.toFixed(3) + ' m/s';
         const title = motion.thrown ? 'After throw' : 'Before throw';
         if (phase.textContent !== title) phase.textContent = title;
         phase.dataset.thrown = motion.thrown;
         timeSlider.value = time;
         get('time-value').textContent = time.toFixed(2) + ' s';
-        get('ball-velocity').textContent = motion.thrown ? '← −' + model.throwSpeed + ' m/s' : '0 m/s';
-        get('kart-velocity').textContent = motion.thrown ? '→ +' + model.recoilSpeed.toFixed(3) + ' m/s' : '0 m/s';
-        if (view) drawScene(motion);
+        get('ball-velocity').textContent = motion.thrown ? '← ' + ballVelocity : '0 m/s';
+        get('kart-velocity').textContent = motion.thrown ? '→ ' + kartVelocity : '0 m/s';
+        if (view) drawScene(motion, ballVelocity, kartVelocity);
       }
 
       function pause() {
