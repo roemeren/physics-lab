@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore conservation of horizontal momentum by throwing one bowling ball from a kart at rest.">
+  <title>Kart recoil | Physics Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101820;
+      --panel: #19252f;
+      --scene: #14212c;
+      --ink: #edf5f9;
+      --muted: #afc1cf;
+      --line: #405463;
+      --accent: #75e0ca;
+      --velocity: #a9c5ff;
+      --ball: #ffcb82;
+      --grid: #233645;
+      --track: #607989;
+      --kart: #347e7a;
+      --kart-edge: #8edccc;
+      --wheel: #101820;
+      --rider: #ccdce6;
+      --rider-shadow: #6b879b;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3f5f8;
+      --panel: #fff;
+      --scene: #eaf3f6;
+      --ink: #172837;
+      --muted: #4e6475;
+      --line: #c9d5df;
+      --accent: #006b61;
+      --velocity: #315caa;
+      --ball: #8a4b09;
+      --grid: #d7e5eb;
+      --track: #6b8394;
+      --kart: #347e7a;
+      --kart-edge: #25645e;
+      --wheel: #263b4a;
+      --rider: #536f86;
+      --rider-shadow: #3a5266;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    header { background: var(--panel); border-bottom: 1px solid var(--line); }
+    main, nav { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+    nav { min-height: 3.75rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    nav a { color: var(--ink); font-weight: 800; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    main { padding-block: clamp(1.75rem, 4vw, 3.4rem); }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2.5rem, 7vw, 4rem); line-height: 1.06; letter-spacing: -.05em; }
+    h2 { font-size: 1.17rem; line-height: 1.25; }
+    .intro { color: var(--muted); margin: .65rem 0 1.55rem; max-width: 59ch; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(17rem, 1fr); gap: 1rem; }
+    .panel { min-width: 0; padding: 1.15rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1rem; }
+    .motion-heading, .timeline-heading, .control-label, .transport {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .55rem;
+    }
+    .phase {
+      padding: .2rem .65rem;
+      border-radius: 1rem;
+      background: var(--scene);
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .phase[data-thrown="true"] { color: var(--accent); }
+    canvas {
+      display: block;
+      width: 100%;
+      height: clamp(14rem, 30vw, 19rem);
+      margin-top: .75rem;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: var(--scene);
+    }
+    .vectors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem 1.2rem;
+      padding-block: .68rem;
+      border-bottom: 1px solid var(--line);
+      font-size: .9rem;
+      font-weight: 650;
+    }
+    .ball-vector { color: var(--ball); }
+    .kart-vector { color: var(--velocity); }
+    .timeline { margin-block: .75rem; }
+    .timeline-heading, .speed { font-size: .9rem; }
+    .timeline-heading output { color: var(--muted); }
+    .timeline-control { display: grid; align-items: center; }
+    .timeline-track, #time { grid-area: 1 / 1; }
+    .timeline-track {
+      height: .35rem;
+      margin-inline: .5rem;
+      border-radius: 1rem;
+      background: linear-gradient(to right, var(--track) var(--throw-point), var(--accent) var(--throw-point));
+    }
+    #time { appearance: none; background: transparent; cursor: ew-resize; }
+    #time::-webkit-slider-thumb {
+      appearance: none;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid var(--panel);
+      border-radius: 50%;
+      background: var(--ink);
+    }
+    #time::-moz-range-thumb {
+      box-sizing: border-box;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid var(--panel);
+      border-radius: 50%;
+      background: var(--ink);
+    }
+    #time::-moz-range-track { background: transparent; }
+    .transport { flex-wrap: wrap; }
+    .buttons, .speed { display: flex; align-items: center; gap: .5rem; }
+    button, select, input { font: inherit; }
+    button, select {
+      min-height: 2.65rem;
+      padding: .35rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      background: var(--panel);
+      color: var(--ink);
+    }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button.primary { min-width: 5.25rem; background: var(--accent); color: var(--bg); font-weight: 750; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    input[type="range"] { display: block; width: 100%; height: 1.65rem; margin: 0; accent-color: var(--accent); }
+    output, dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .control { display: block; margin-top: 1rem; }
+    .control-label { align-items: baseline; font-size: .92rem; }
+    .control-label output { color: var(--accent); font-weight: 700; }
+    .readings { margin-top: 1rem; padding: .85rem; border-radius: .65rem; background: var(--bg); }
+    .readings h2 { font-size: 1rem; }
+    dl { margin: .35rem 0 0; font-size: .9rem; }
+    dl div { display: flex; justify-content: space-between; gap: .6rem; padding-block: .35rem; }
+    dl div + div { border-top: 1px solid var(--line); }
+    dt { color: var(--muted); }
+    dd { margin: 0; font-weight: 650; }
+    .explanation {
+      display: grid;
+      grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+      gap: .85rem 2rem;
+      margin-top: 1rem;
+    }
+    .explanation p { margin-top: .55rem; color: var(--muted); }
+    .explanation .formula {
+      margin-top: 0;
+      padding: .55rem .8rem;
+      border-left: 3px solid var(--accent);
+      background: var(--scene);
+      color: var(--ink);
+      font-size: 1.15rem;
+    }
+    .explanation .formula + .formula { margin-top: .5rem; }
+    .note { font-size: .87rem; }
+    @media (max-width: 48rem) {
+      .workspace, .explanation { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 25rem) {
+      .panel { padding: .8rem; }
+      nav button { font-size: .88rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a href="../index.html">Physics Lab</a>
+      <button id="theme" type="button">Light mode</button>
+    </nav>
+  </header>
+  <main>
+    <h1>Kart recoil</h1>
+    <p class="intro">Throw a bowling ball backward from a kart at rest and watch the kart roll forward.</p>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="motion">
+        <div class="motion-heading">
+          <h2 id="motion">Ground-frame motion</h2>
+          <span class="phase" id="phase" role="status">Before throw</span>
+        </div>
+        <canvas id="scene" role="img" aria-label="Side view of a rider and bowling balls on a kart. After the throw the ball travels left and the kart travels right. Signed velocities appear below.">
+          A kart starts at rest, then rolls right as one ball travels left.
+        </canvas>
+        <div class="vectors" aria-label="Current ground-frame velocities">
+          <span class="ball-vector">Ball <span id="ball-velocity">0 m/s</span></span>
+          <span class="kart-vector">Kart <span id="kart-velocity">0 m/s</span></span>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-heading">
+            <label for="time">Simulation time</label>
+            <output id="time-value" for="time" aria-live="off">0.00 s</output>
+          </div>
+          <div class="timeline-control">
+            <div class="timeline-track" id="timeline-track" aria-hidden="true"></div>
+            <input id="time" type="range" min="0" max="7.5" step="any" value="0" aria-describedby="throw-timing">
+          </div>
+          <p class="note" id="throw-timing">Throw at 1.20 s</p>
+        </div>
+        <div class="transport">
+          <div class="buttons">
+            <button class="primary" id="play" type="button">Play</button>
+            <button id="reset" type="button">Reset</button>
+          </div>
+          <label class="speed" for="speed">Playback
+            <select id="speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="parameters">
+        <h2 id="parameters">Parameters</h2>
+        <label class="control" for="kart-mass">
+          <span class="control-label"><span>Person + empty kart</span><output id="kart-mass-value" for="kart-mass">100 kg</output></span>
+          <input id="kart-mass" type="range" min="60" max="140" step="5" value="100">
+        </label>
+        <label class="control" for="ball-mass">
+          <span class="control-label"><span>Mass per ball</span><output id="ball-mass-value" for="ball-mass">7 kg</output></span>
+          <input id="ball-mass" type="range" min="2" max="10" step="0.5" value="7">
+        </label>
+        <label class="control" for="throw-speed">
+          <span class="control-label"><span>Backward throw speed</span><output id="throw-speed-value" for="throw-speed">8 m/s</output></span>
+          <input id="throw-speed" type="range" min="2" max="12" step="0.5" value="8" aria-describedby="frame-note">
+        </label>
+        <label class="control" for="ball-count">
+          <span class="control-label"><span>Initial number of balls</span><output id="ball-count-value" for="ball-count">3</output></span>
+          <input id="ball-count" type="range" min="1" max="5" step="1" value="3">
+        </label>
+        <p class="note" id="frame-note">Speeds are measured relative to the ground.</p>
+
+        <div class="readings">
+          <h2>After the throw</h2>
+          <dl>
+            <div><dt>Remaining mass</dt><dd id="remaining-mass">114 kg</dd></div>
+            <div><dt>Kart recoil speed</dt><dd id="recoil-speed">0.491 m/s</dd></div>
+            <div><dt>Total horizontal momentum</dt><dd>0 kg·m/s</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel explanation" aria-labelledby="momentum">
+      <div>
+        <h2 id="momentum">Why the kart moves</h2>
+        <p>Everything starts at rest, so total horizontal momentum is zero. The throw is an internal interaction. With no friction or other external horizontal forces, we use only conservation of horizontal momentum to find the kart’s recoil speed.</p>
+        <p>The throw is instantaneous in this model. The ball and kart then move at constant horizontal velocities. A single throw is a first step toward understanding recoil and the rocket equation.</p>
+      </div>
+      <div>
+        <p class="formula">0 = <var>M</var><sub>after</sub><var>V</var> − <var>m</var><var>u</var></p>
+        <p class="formula"><var>V</var> = <var>mu</var>/<var>M</var><sub>after</sub>, where <var>M</var><sub>after</sub> = <var>M</var><sub>kart</sub> + (<var>N</var> − 1)<var>m</var></p>
+        <p class="note">Right is positive. The ball’s velocity is −<var>u</var> and the kart’s is +<var>V</var>. Arrow lengths indicate direction only.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const throwTime = 1.2;
+      const duration = 7.5;
+      const get = id => document.getElementById(id);
+      const canvas = get('scene');
+      const ctx = canvas.getContext('2d');
+      const timeSlider = get('time');
+      const phase = get('phase');
+      const play = get('play');
+      const playbackSpeed = get('speed');
+      const themeButton = get('theme');
+      const root = document.documentElement;
+      const inputs = [
+        { element: get('kart-mass'), unit: ' kg' },
+        { element: get('ball-mass'), unit: ' kg' },
+        { element: get('throw-speed'), unit: ' m/s' },
+        { element: get('ball-count'), unit: '' }
+      ];
+
+      let model;
+      let time = 0;
+      let frame = null;
+      let lastTimestamp = null;
+      let view;
+
+      function updateModel() {
+        const [kartMass, ballMass, throwSpeed, ballCount] = inputs.map(({ element, unit }) => {
+          get(element.id + '-value').textContent = element.value + unit;
+          return element.valueAsNumber;
+        });
+        const remainingMass = kartMass + (ballCount - 1) * ballMass;
+        model = { ballCount, throwSpeed, recoilSpeed: ballMass * throwSpeed / remainingMass };
+        get('remaining-mass').textContent = remainingMass + ' kg';
+        get('recoil-speed').textContent = model.recoilSpeed.toFixed(3) + ' m/s';
+      }
+
+      // Evaluate both trajectories directly in SI units, including when scrubbing time.
+      function motionAt(seconds) {
+        const thrown = seconds >= throwTime;
+        const elapsed = Math.max(0, seconds - throwTime);
+        return {
+          thrown,
+          kartDisplacement: model.recoilSpeed * elapsed,
+          ballDisplacement: -model.throwSpeed * elapsed,
+          remainingBalls: model.ballCount - Number(thrown)
+        };
+      }
+
+      function line(points, color, width = 1) {
+        ctx.beginPath();
+        ctx.moveTo(...points[0]);
+        for (const point of points.slice(1)) ctx.lineTo(...point);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+
+      function circle(x, y, radius, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, 2 * Math.PI);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      function roundedBox(x, y, width, height, radius, color) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, radius);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      function drawTrack() {
+        const { width, height, trackY, origin, pixelsPerMetre, colors } = view;
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = colors.scene;
+        ctx.fillRect(0, 0, width, height);
+
+        // A fixed grid and origin make even slow motion visible against the ground.
+        const gridSpacing = 2 * pixelsPerMetre;
+        for (let x = origin % gridSpacing; x < width; x += gridSpacing) {
+          line([[x, 0], [x, trackY]], colors.grid);
+        }
+        for (let y = trackY - gridSpacing; y > 0; y -= gridSpacing) {
+          line([[0, y], [width, y]], colors.grid);
+        }
+        ctx.save();
+        ctx.setLineDash([4, 5]);
+        line([[origin, 23], [origin, trackY + 9]], colors.track);
+        ctx.restore();
+        ctx.fillStyle = colors.grid;
+        ctx.fillRect(0, trackY, width, height - trackY);
+        line([[0, trackY], [width, trackY]], colors.track, 2);
+
+        for (let x = origin % gridSpacing; x < width; x += gridSpacing) {
+          line([[x, trackY], [x, trackY + 6]], colors.track);
+        }
+        ctx.fillStyle = colors.muted;
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('0 m', origin, trackY + 23);
+        ctx.textAlign = 'right';
+        ctx.fillText('+x →', width - 14, trackY + 23);
+      }
+
+      function drawBall(x, y) {
+        circle(x, y, 7, '#ecaa58');
+        circle(x - 1.8, y - 2.6, 1.05, '#5d391c');
+        circle(x + 1.5, y - 2.5, 1.05, '#5d391c');
+        circle(x + .1, y + .5, 1.05, '#5d391c');
+      }
+
+      function drawKart(x, remainingBalls, thrown, distance) {
+        const { trackY, spriteScale, colors } = view;
+        ctx.save();
+        ctx.translate(x, trackY);
+        ctx.scale(spriteScale, spriteScale);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Static seated rider, with the kart deck and ball rack below.
+        roundedBox(17, -48, 23, 19, 3, colors.riderShadow);
+        line([[39, -33], [42, -55]], colors.riderShadow, 5);
+        line([[24, -45], [12, -43], [7, -31]], colors.riderShadow, 8);
+        line([[24, -48], [28, -66]], colors.rider, 15);
+        line([[26, -64], [16, -58], [7, -60]], colors.rider, 6);
+        circle(24, -82, 11, colors.rider);
+        roundedBox(12, -85, 16, 6, 3, colors.wheel);
+
+        roundedBox(-64, -32, 127, 13, 5, colors.kart);
+        roundedBox(-69, -25, 136, 8, 3, colors.kart);
+        line([[-65, -27], [62, -27]], colors.kartEdge, 2);
+        for (const wheelX of [-43, 41]) {
+          circle(wheelX, -12, 12, colors.wheel);
+          circle(wheelX, -12, 7, colors.track);
+          ctx.save();
+          ctx.translate(wheelX, -12);
+          ctx.rotate(distance * view.pixelsPerMetre / (12 * spriteScale));
+          line([[-5, 0], [5, 0]], colors.wheel, 2);
+          line([[0, -5], [0, 5]], colors.wheel, 2);
+          ctx.restore();
+          circle(wheelX, -12, 2.5, colors.rider);
+        }
+        // Keep the other balls in their slots when the rearmost one is released.
+        for (let index = Number(thrown); index < remainingBalls + Number(thrown); index++) {
+          drawBall(-57 + index * 16, -39);
+        }
+        ctx.restore();
+      }
+
+      function drawVelocityArrow(x, y, direction, color) {
+        const end = x + direction * 37;
+        line([[x, y], [end, y]], color, 2.5);
+        line([[end - direction * 8, y - 5], [end, y], [end - direction * 8, y + 5]], color, 2.5);
+      }
+
+      function drawScene(motion) {
+        const { width, origin, trackY, pixelsPerMetre, spriteScale, colors } = view;
+        const kartX = origin + pixelsPerMetre * motion.kartDisplacement;
+        const ballX = origin - 57 * spriteScale + pixelsPerMetre * motion.ballDisplacement;
+        drawTrack();
+        drawKart(kartX, motion.remainingBalls, motion.thrown, motion.kartDisplacement);
+        if (!motion.thrown) return;
+
+        if (ballX >= -7 * spriteScale) {
+          ctx.save();
+          ctx.translate(ballX, trackY - 39 * spriteScale);
+          ctx.scale(spriteScale, spriteScale);
+          drawBall(0, 0);
+          ctx.restore();
+          drawVelocityArrow(Math.max(43, ballX + 16), trackY - 75 * spriteScale, -1, colors.ball);
+        }
+        drawVelocityArrow(Math.min(width - 43, kartX + 8), trackY - 114 * spriteScale, 1, colors.velocity);
+      }
+
+      function measureView() {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        const pixelRatio = window.devicePixelRatio || 1;
+        const styles = getComputedStyle(root);
+        const names = ['scene', 'grid', 'track', 'muted', 'kart', 'kart-edge', 'wheel', 'rider', 'rider-shadow', 'ball', 'velocity'];
+        const colors = Object.fromEntries(names.map(name => [
+          name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()),
+          styles.getPropertyValue('--' + name).trim()
+        ]));
+        canvas.width = Math.round(width * pixelRatio);
+        canvas.height = Math.round(height * pixelRatio);
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        const spriteScale = Math.min(1.22, Math.max(.69, width / 470));
+        const origin = width * .39;
+        // Leave room for the fastest kart through the end of the run at any width.
+        view = { width, height, origin, trackY: height - 38, spriteScale, colors,
+          pixelsPerMetre: (width - origin - 70 * spriteScale - 10) / 13 };
+      }
+
+      function render() {
+        const motion = motionAt(time);
+        const title = motion.thrown ? 'After throw' : 'Before throw';
+        if (phase.textContent !== title) phase.textContent = title;
+        phase.dataset.thrown = motion.thrown;
+        timeSlider.value = time;
+        get('time-value').textContent = time.toFixed(2) + ' s';
+        get('ball-velocity').textContent = motion.thrown ? '← −' + model.throwSpeed + ' m/s' : '0 m/s';
+        get('kart-velocity').textContent = motion.thrown ? '→ +' + model.recoilSpeed.toFixed(3) + ' m/s' : '0 m/s';
+        if (view) drawScene(motion);
+      }
+
+      function pause() {
+        cancelAnimationFrame(frame);
+        frame = null;
+        lastTimestamp = null;
+        play.textContent = time >= duration ? 'Replay' : 'Play';
+      }
+
+      // The clock controls playback only. Parameter edits start a new run at rest.
+      function tick(timestamp) {
+        const delta = lastTimestamp === null ? 0 : (timestamp - lastTimestamp) / 1000;
+        lastTimestamp = timestamp;
+        time = Math.min(duration, time + delta * Number(playbackSpeed.value));
+        render();
+        if (time < duration) {
+          frame = requestAnimationFrame(tick);
+        } else {
+          pause();
+        }
+      }
+
+      function reset() {
+        time = 0;
+        pause();
+        render();
+      }
+
+      play.addEventListener('click', () => {
+        if (frame !== null) {
+          pause();
+          return;
+        }
+        if (time >= duration) reset();
+        play.textContent = 'Pause';
+        frame = requestAnimationFrame(tick);
+      });
+      get('reset').addEventListener('click', reset);
+      timeSlider.addEventListener('input', () => {
+        time = timeSlider.valueAsNumber;
+        pause();
+        render();
+      });
+      for (const { element } of inputs) {
+        element.addEventListener('input', () => {
+          updateModel();
+          reset();
+        });
+      }
+
+      function setTheme(theme) {
+        root.dataset.theme = theme;
+        themeButton.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+        measureView();
+        render();
+      }
+
+      themeButton.addEventListener('click', () => {
+        const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        setTheme(theme);
+        try {
+          localStorage.setItem('physics-lab-theme', theme);
+        } catch {
+          // The theme control also works when local storage is unavailable.
+        }
+      });
+      window.addEventListener('storage', event => {
+        if (event.key === 'physics-lab-theme') setTheme(event.newValue === 'light' ? 'light' : 'dark');
+      });
+
+      get('timeline-track').style.setProperty('--throw-point', 100 * throwTime / duration + '%');
+      updateModel();
+      let savedTheme;
+      try {
+        savedTheme = localStorage.getItem('physics-lab-theme');
+      } catch {
+        // Use the page's default theme when opened without storage.
+      }
+      setTheme(savedTheme === 'light' ? 'light' : 'dark');
+      new ResizeObserver(() => {
+        measureView();
+        render();
+      }).observe(canvas);
+    })();
+  </script>
+</body>
+</html>
