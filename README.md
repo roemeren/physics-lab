@@ -14,15 +14,12 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8000/` in a browser. Python is only needed for this optional local preview. The site has no build step or runtime dependencies.
 
-## Simulations
+## Featured simulations
 
-### Classical mechanics
+Try these examples, or browse all simulations on the [Physics Lab homepage](https://roemeren.github.io/physics-lab/).
 
-- [Falling and bouncing](mechanics/bounce.html) explores free fall, contact impulse, and rebound. Adjust the heights, mass, and contact duration, then play or scrub through the motion. The page explains the contact approximation and the sign convention used in the live readings.
-
-### Math
-
-- [Taylor Series & Euler's Formula](math/taylor-series/index.html) is a standalone visualization of the real and complex exponential, cosine, and sine. Build the series term by term, compare the graphs with the exact functions, and trace the complex approximation towards the unit circle.
+- [Kart recoil & capture](https://roemeren.github.io/physics-lab/mechanics/kart-recoil.html) lets you adjust the kart and bowling ball parameters, then compare how throwing and catching a ball can produce the same final kart speed.
+- [Taylor Series & Euler's Formula](https://roemeren.github.io/physics-lab/math/taylor-series/) lets you build a series term by term, compare its graph with the exact function, and trace the complex approximation toward the unit circle.
 
 ## Publish on GitHub Pages
 
