@@ -38,3 +38,4 @@ Physics Lab is an independent, non-commercial personal learning project inspired
 - Prefer short, readable functions. Comment why a physical or browser behaviour needs special handling.
 - Test new simulations and modifications before submitting changes. Preview from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1`. Exercise controls, phase boundaries, representative parameter extremes, and the final state in a browser. Check both themes and narrow screens.
 - After each iteration, proactively offer the user a preview of the current site or simulation. Open the preview when the user asks to see it.
+- When a new application or an update is ready for review before publication, invite the user to try the preview and suggest edits. Open a pull request when the user asks for one after review. Always include a short description of the changes in the pull request.
