@@ -11,7 +11,7 @@
 .candy-counter .phase-label {
   white-space: nowrap;
 }
-.pour-workspace, .receipt-grid {
+.pour-workspace, .receipt-grid, .cost-plot-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
@@ -131,7 +131,8 @@
 .candy-prices li.active {
   border-color: var(--candy);
 }
-.candy-name::before, .receipt dt.lemon::before, .receipt dt.chocolate::before {
+.candy-name::before, .receipt dt.lemon::before, .receipt dt.chocolate::before,
+.cost-readout dt.lemon::before, .cost-readout dt.chocolate::before {
   content: "";
   display: inline-block;
   width: .65rem;
@@ -235,11 +236,78 @@
   font-weight: 750;
   padding-bottom: 0;
 }
+.candy-areas {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.cost-plot-grid h3 {
+  margin-bottom: .45rem;
+  font-size: 1rem;
+}
+.cost-plot {
+  display: block;
+  width: 100%;
+  height: 10.5rem;
+  border-radius: .55rem;
+  background: var(--bg);
+}
+.cost-plot text {
+  fill: var(--muted);
+  font-size: .75rem;
+}
+.cost-gridline { stroke: var(--line); }
+.cost-axis, .cost-transition { stroke: var(--muted); }
+.cost-step {
+  stroke: var(--candy);
+  stroke-width: 2;
+}
+.cost-shade {
+  fill: var(--candy);
+  fill-opacity: .35;
+}
+.cost-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .8rem;
+  margin: .4rem 0 0;
+  font-size: .85rem;
+}
+.cost-readout div {
+  display: flex;
+  gap: .3rem;
+  align-items: baseline;
+}
+.cost-readout div:last-child {
+  font-weight: 700;
+}
+.area-note {
+  margin: .65rem 0 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+#rocket-comparison {
+  margin-top: 1.25rem;
+}
+.rocket-comparison {
+  width: min(100%, 34rem);
+  border-collapse: collapse;
+  font-size: .93rem;
+}
+.rocket-comparison th, .rocket-comparison td {
+  padding: .45rem .65rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.rocket-comparison th {
+  background: var(--scene);
+}
 .rocket-link {
   margin: 1rem 0 0;
 }
 @media (max-width: 46rem) {
-  .pour-workspace, .receipt-grid { grid-template-columns: minmax(0, 1fr); }
+  .pour-workspace, .receipt-grid, .cost-plot-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 32rem) {
   .candy-counter .candy-scene { height: 12.5rem; }
