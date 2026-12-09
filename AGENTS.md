@@ -23,10 +23,21 @@ Reuse existing components where practical. Avoid unnecessary duplication and int
 
 ## Physical accuracy and educational value
 
-- Prioritize physical accuracy, educational clarity, and intuitive visualization. Explain the underlying physics alongside the animation.
+- Prioritize physical accuracy and intuitive visualization.
 - Prefer analytical solutions where practical and use appropriate numerical methods where necessary. Keep physical calculations separate from animation and rendering.
 - Use SI units internally. State the equations, initial conditions, units, sign conventions, assumptions, and approximations. Explain how approximations affect what the user sees.
 - Validate equations, boundary conditions, phase transitions, and conservation laws where applicable.
+
+## Educational and explanatory style
+
+- Treat simulations as interactive learning experiments. Connect the explanation to what readers can observe, and suggest parameter changes that reveal something specific.
+- Write for technically educated readers revisiting fundamental concepts. Use an approachable tutoring tone and maintain scientific rigor.
+- Start from physical or mathematical intuition where practical, then introduce the formal equations. Build from simpler cases toward the general model.
+- Explain why an equation, mathematical operation, or modelling choice fits the problem. Interpret important derivation steps, cancellations, relationships, and results.
+- Highlight genuinely interesting or counterintuitive observations. Use a short thought experiment, limiting case, question, or concrete example when it helps readers see the idea.
+- Develop one coherent explanation with clear headings. Match its length and depth to the topic’s scope and complexity. Keep it concise while giving difficult ideas enough room to make sense. Use equations alongside prose that guides the reader through them, in a natural and measured tone.
+
+Apply these conventions to all new simulations. For an existing explanation, apply them only when its revision is explicitly requested.
 
 ## Copyright and academic integrity
 

@@ -188,10 +188,11 @@
 
     <section class="panel explanation" aria-labelledby="model">
       <h2 id="model">From a finite sum to the rocket equation</h2>
-      <p>The vehicle and its full load start at rest. The model uses one horizontal dimension with rightward positive and no external force. Total ground-frame momentum starts at zero and stays there.</p>
+      <p>The loaded vehicle starts at rest. Take rightward as positive. With no external horizontal force, the combined momentum of the vehicle and everything it ejects stays at zero.</p>
 
-      <h3>Successive bowling-ball throws</h3>
-      <p>Before throw <i>i</i>, the kart and its remaining load have mass <i>M</i><sub>i−1</sub> and velocity <i>V</i><sub>i−1</sub>. The thrown ball has mass <i>b</i>, and the kart and the load it keeps leave with velocity <i>V</i><sub>i</sub>. The ball leaves at a backward speed <i>u</i> relative to the kart immediately after separation.</p>
+      <h3>Why does the last throw give the biggest kick?</h3>
+      <p>Press <strong>Next ejection</strong> three times with the default settings. The ball mass and relative ejection speed are the same each time. Watch the kart gain more speed with each throw.</p>
+      <p>Before throw <i>i</i>, the loaded kart has mass <i>M</i><sub>i−1</sub> and velocity <i>V</i><sub>i−1</sub>. A ball of mass <i>b</i> leaves at backward speed <i>u</i> relative to the kart just after separation, when the kart’s velocity is <i>V</i><sub>i</sub>. Holding <i>u</i> fixed models what the thrower can control from the kart. Equating momentum before and after the throw gives the velocity jump.</p>
       <p class="formula math-formula">
         <math display="block">
           <msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><mo>−</mo><mi>u</mi>
@@ -213,8 +214,7 @@
           <mfrac><mrow><mi>b</mi><mi>u</mi></mrow><msub><mi>M</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mfrac>
         </math>
       </p>
-      <p>Equal-mass throws give the kart larger velocity increments as its remaining mass drops. A thrower or engine controls ejection in the vehicle’s own frame, so fixed relative speed is a natural idealization. A fixed backward speed measured from the ground would require increasingly fast throws relative to the accelerating vehicle. Fixed relative speed can still require different amounts of energy per throw.</p>
-      <p>Each ball keeps its own ground-frame velocity after separation. After <i>k</i> throws, add those individual momenta to the momentum of the kart and the load it still carries.</p>
+      <p>On each throw, the same <i>bu</i> is divided by a smaller mass, so the steps in the velocity graph grow. After <i>k</i> throws, the ledger adds the momentum of each ball using its own unchanged velocity from separation.</p>
       <p class="formula math-formula">
         <math display="block">
           <msub><mi>p</mi><mi>balls</mi></msub><mo>=</mo>
@@ -227,9 +227,12 @@
         </math>
       </p>
 
-      <h3>Continuous mass flow</h3>
-      <p>Keep the ejectable mass <i>M</i><sub>f,0</sub> and interval <i>T</i> fixed. For <i>N</i> balls, each has mass <i>b</i> = <i>M</i><sub>f,0</sub>/<i>N</i> and the time between throws is Δ<i>t</i> = <i>T</i>/<i>N</i>. As <i>N</i> grows, both shrink while their ratio stays at <i>q</i> = <i>b</i>/Δ<i>t</i> = <i>M</i><sub>f,0</sub>/<i>T</i>, the mass expelled per second.</p>
-      <p>In the continuous limit, the finite sum becomes an integral over emission time <i>τ</i>. Each parcel contributes the mass expelled at that instant times its velocity at emission, <i>v</i><sub>f</sub>(<i>τ</i>) = <i>v</i><sub>r</sub>(<i>τ</i>) − <i>u</i>. The remaining rocket mass <i>m</i><sub>r</sub> includes the unexpelled fuel, so the expelled mass element is −(d<i>m</i><sub>r</sub>/d<i>τ</i>) d<i>τ</i>.</p>
+      <h3>From three balls to a stream</h3>
+      <p>Imagine replacing the three balls with thirty, then three hundred smaller ones. Keep the same ejectable mass <i>M</i><sub>f,0</sub> and duration <i>T</i>. Each mass <i>b</i> = <i>M</i><sub>f,0</sub>/<i>N</i> and interval Δ<i>t</i> = <i>T</i>/<i>N</i> shrink together, so the mass flow <i>q</i> = <i>b</i>/Δ<i>t</i> stays fixed. Try those values in <strong>Number of balls</strong> and watch the staircase approach the smooth rocket curve.</p>
+      <p>The same momentum balance applies at every scale. In the continuous limit, adding up the ejected portions turns the finite sum into an integral.</p>
+
+      <h3>Add up the exhaust by mass, then by time</h3>
+      <p>Label each parcel by the cumulative mass <i>μ</i> already ejected when it leaves. At its emission time <i>τ</i>(<i>μ</i>), it acquires a ground-frame velocity <i>v</i><sub>f</sub>(<i>τ</i>) = <i>v</i><sub>r</sub>(<i>τ</i>) − <i>u</i>, which it keeps. Multiply that velocity by d<i>μ</i> and add all the parcels expelled by time <i>t</i>, up to <i>μ</i>(<i>t</i>) = <i>M</i><sub>0</sub> − <i>m</i><sub>r</sub>(<i>t</i>). Here <i>M</i><sub>0</sub> is the initial loaded mass and <i>m</i><sub>r</sub>(<i>t</i>) is the rocket’s mass including its remaining fuel.</p>
       <p class="formula math-formula">
         <span class="math-line">
           <math display="block">
@@ -240,11 +243,20 @@
           </math>
           <math display="block">
             <mo>=</mo>
-            <msubsup><mo>∫</mo><mn>0</mn><mrow><mi>min</mi><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo></mrow></msubsup>
-            <msub><mi>v</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo><mi>q</mi>
-            <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+            <msubsup><mo>∫</mo><mn>0</mn><mrow><mi>μ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msubsup>
+            <msub><mi>v</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">(</mo><mi>μ</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo>
+            <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>μ</mi>
           </math>
         </span>
+      </p>
+      <p>We can also count parcels by when they pass through the nozzle. During the burn, the flow <i>q</i> converts a time slice d<i>τ</i> into ejected mass d<i>μ</i> = <i>q</i> d<i>τ</i>, exactly the mass the rocket loses, −(d<i>m</i><sub>r</sub>/d<i>τ</i>) d<i>τ</i>. Compare the two integrals side by side in the <a href="../math/change-of-variables-rocket.html">Change of Variables simulation</a>.</p>
+      <p class="formula math-formula">
+        <math display="block">
+          <msub><mi>p</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+          <msubsup><mo>∫</mo><mn>0</mn><mrow><mi>min</mi><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo></mrow></msubsup>
+          <msub><mi>v</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo><mi>q</mi>
+          <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+        </math>
         <math display="block">
           <msub><mi>p</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
           <mo>−</mo><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup>
@@ -253,9 +265,10 @@
           <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
         </math>
       </p>
-      <p>In the second form, the integrand is zero after <i>T</i> because the rocket stops losing mass. The live balance evaluates this accumulated momentum independently of the rocket’s momentum.</p>
+      <p>The first time integral stops at burn end <i>T</i>. The second can continue to <i>t</i> because the mass-loss rate is zero after <i>T</i>. The live balance computes this integral independently of the rocket’s momentum.</p>
 
-      <h3>Newton’s law for the complete system</h3>
+      <h3>Why the two momenta change differently</h3>
+      <p>Apply Newton’s law to the rocket and all the exhaust together. With zero external horizontal force, the two momenta change at equal and opposite rates.</p>
       <p class="formula math-formula">
         <math display="block">
           <msub><mi>F</mi><mi>ext</mi></msub><mo>=</mo>
@@ -266,7 +279,8 @@
           <mo>=</mo><mn>0</mn>
         </math>
       </p>
-      <p>During the burn, apply the product rule to <i>p</i><sub>r</sub> = <i>m</i><sub>r</sub><i>v</i><sub>r</sub>. The Fundamental Theorem of Calculus gives the derivative of <i>p</i><sub>f</sub> by evaluating the integrand at its upper limit. Only the newly emitted fuel changes the accumulated momentum.</p>
+      <p>Everything still on board shares the rocket’s current velocity. The product rule for <i>p</i><sub>r</sub> = <i>m</i><sub>r</sub><i>v</i><sub>r</sub> accounts for changes in both mass and velocity during the burn.</p>
+      <p>Released parcels keep their momentum. Only the newest parcel adds to the total, so the Fundamental Theorem of Calculus evaluates the integrand at the current emission time <i>τ</i> = <i>t</i>.</p>
       <p class="formula math-formula">
         <math display="block">
           <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>p</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
@@ -282,7 +296,8 @@
           <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>m</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
         </math>
       </p>
-      <p>Adding the derivatives cancels the two <i>v</i><sub>r</sub> d<i>m</i><sub>r</sub>/d<i>t</i> terms.</p>
+      <h3>What cancels when a parcel leaves?</h3>
+      <p>Fuel already carries momentum while it travels with the rocket. When it leaves, the rocket’s account loses that share and the exhaust’s account gains it. The <i>v</i><sub>r</sub> d<i>m</i><sub>r</sub>/d<i>t</i> terms cancel because they record the same transfer with opposite signs. The rocket accelerates because it gives the parcel an additional backward velocity of −<i>u</i>.</p>
       <p class="formula math-formula">
         <span class="math-line">
           <math display="block">
@@ -311,7 +326,10 @@
           <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>m</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
         </math>
       </p>
-      <p>Divide by <i>m</i><sub>r</sub> and integrate from the initial state, <i>v</i><sub>r</sub> = 0 and <i>m</i><sub>r</sub> = <i>M</i><sub>0</sub>, with <i>u</i> constant. The simulation uses constant mass flow during the burn.</p>
+      <p>Imagine a forward-moving rocket letting go of fuel at <i>u</i> = 0. The parcel keeps pace. The rocket loses mass and momentum while its velocity stays the same. Set <strong>Relative ejection speed</strong> to zero in the simulation. Starting from rest, the rocket stays still as its mass drops.</p>
+
+      <h3>How much speed does the rocket gain?</h3>
+      <p>As the rocket lightens, each parcel represents a larger fraction of its mass and contributes more to its speed. Add those gains by dividing by <i>m</i><sub>r</sub> and integrating from rest at mass <i>M</i><sub>0</sub>, with <i>u</i> constant.</p>
       <p class="formula math-formula">
         <span class="math-line">
           <math display="block">
@@ -336,10 +354,10 @@
           <msub><mi>M</mi><mn>0</mn></msub><mo>−</mo><mi>q</mi><mspace width="0.15em"/><mi>min</mi><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo>
         </math>
       </p>
-      <p>For constant <i>u</i>, the integral in mass depends only on the two endpoint masses, so changing the flow history leaves the final velocity the same. The flow history determines when the rocket reaches each mass and therefore how its velocity evolves in time. When ejection stops, the vehicle coasts at its final velocity and every released mass keeps moving with its emission velocity.</p>
+      <p>The integral depends only on its mass endpoints, so the same starting and ending masses give the same final speed for fixed <i>u</i>. The flow rate sets when the rocket reaches each speed. After the burn, the rocket coasts.</p>
 
-      <h3>Galilean relativity and the direction of exhaust</h3>
-      <p>At separation, a ball or parcel has velocity −<i>u</i> in the frame moving with the vehicle at that instant. Add the vehicle’s ground-frame velocity to get the ejected mass’s ground-frame velocity. After separation it retains that signed velocity as the vehicle continues to accelerate.</p>
+      <h3>How can backward exhaust move forward?</h3>
+      <p>The orange arrow can point forward even as the nozzle sends fuel backward relative to the rocket. At separation, its velocity in the vehicle’s frame is −<i>u</i>. Add the vehicle’s ground-frame velocity to get the signed velocity the parcel keeps. This Galilean velocity addition applies to the bowling balls too.</p>
       <div class="ejection-table" tabindex="0" role="region" aria-label="Ground-frame velocity examples">
         <table>
           <thead>
@@ -352,8 +370,11 @@
           </tbody>
         </table>
       </div>
-      <p><strong>Try it.</strong> Set the dry mass to 5 kg, ejectable mass to 30 kg, relative speed to 6 m/s, and ejection duration to 6 s. Step through all three throws and look for the positive velocity of the third ball. Switch to the rocket and scrub toward the end of the burn to see forward-moving exhaust. In each case, ejection is still backward in the vehicle’s instantaneous frame.</p>
-      <p>During the continuous burn, the rocket accelerates while <i>q</i> and <i>u</i> are positive. Its own momentum can increase or decrease because it is losing mass.</p>
+      <p><strong>Try it.</strong> Set the dry mass to 5 kg, ejectable mass to 30 kg, relative speed to 6 m/s, and ejection duration to 6 s. Step through all three throws and look for the positive velocity of the third ball. Switch to the rocket and scrub toward the end of the burn to see forward-moving exhaust.</p>
+      <p>From rest with <i>u</i> &gt; 0, the rocket equation predicts forward exhaust once <i>M</i><sub>0</sub>/<i>m</i><sub>r</sub> &gt; <i>e</i>. Changing inertial frames shifts both velocities by the same amount, leaving their difference unchanged. Each frame has its own constant total momentum.</p>
+
+      <h3>Can the rocket speed up while losing momentum?</h3>
+      <p>In that same rocket run, compare <strong>Vehicle velocity</strong> with the rocket’s entry in <strong>Momentum balance</strong> late in the burn. Substitute d<i>m</i><sub>r</sub>/d<i>t</i> = −<i>q</i> into the acceleration equation and the product rule to see why the two readings go in opposite directions.</p>
       <p class="formula math-formula">
         <math display="block">
           <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>v</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
@@ -364,12 +385,12 @@
           <mo>=</mo><mi>q</mi><mo stretchy="false">(</mo><mi>u</mi><mo>−</mo><msub><mi>v</mi><mi>r</mi></msub><mo stretchy="false">)</mo>
         </math>
       </p>
-      <p>Rocket momentum peaks at <i>v</i><sub>r</sub> = <i>u</i> if the burn continues beyond that speed. Once <i>v</i><sub>r</sub> &gt; <i>u</i>, new exhaust adds positive momentum to the expelled-fuel subsystem, while the rocket’s momentum decreases even as it speeds up. The full history of the exhaust still balances the rocket’s momentum. From rest with <i>u</i> &gt; 0, the exhaust starts moving forward when <i>M</i><sub>0</sub>/<i>m</i><sub>r</sub> &gt; <i>e</i>. In a different inertial frame the relative ejection velocity stays the same. Total momentum is constant in every inertial frame, with a value that depends on the frame.</p>
+      <p>With positive <i>q</i> and <i>u</i>, the rocket keeps accelerating through the burn. Its momentum peaks if it reaches <i>v</i><sub>r</sub> = <i>u</i>. Above that speed, mass loss outweighs the speed gain in <i>m</i><sub>r</sub><i>v</i><sub>r</sub>. Each new parcel adds positive momentum to the exhaust, balancing the rocket’s loss.</p>
 
       <p>Throws are instantaneous, and the model omits drag, external forces, and collisions. The drawing uses symbolic sizes and vertical offsets, with motion calculated only along the horizontal axis.</p>
       <details class="model-assumptions">
         <summary>Modelling assumptions and visualization limits</summary>
-        <p>Relative ejection speed is constant. The continuous burn uses a constant mass flow rate. The model is nonrelativistic. An empty load gives no propulsion, and a zero ejection speed allows mass to separate without changing the vehicle’s velocity. Internal energy powers ejection, so mechanical kinetic energy can change.</p>
+        <p>Relative ejection speed is constant. The continuous burn uses a constant mass flow rate. The model is nonrelativistic. An empty load gives no propulsion. Internal energy powers ejection, so mechanical kinetic energy can change.</p>
         <p>The ground-frame origin stays fixed during each run. The spatial scale fits the chosen parameters and the velocity arrows have their own linear scale. The fuel points and smooth curve are visual samples of the analytical solution. The balance uses every discrete throw or the integrated emission history, with values rounded only for display.</p>
       </details>
     </section>
