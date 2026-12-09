@@ -1,0 +1,90 @@
+@font-face {
+  font-family: "STIX Two Math";
+  src: url("fonts/stix-two-math.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --ejecta: #925019;
+  --vehicle-body: #347e7a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --ejecta: #ffcb82; }
+}
+
+:root[data-theme="dark"] { --ejecta: #ffcb82; }
+
+.ejection-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+.ejection-tabs button[aria-selected="true"] {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.motion-heading { flex-wrap: wrap; margin-bottom: .6rem; }
+.motion-heading h2 { margin-bottom: 0; }
+.ejection-scene { height: clamp(14rem, 34vw, 18rem); }
+.velocity-graph { height: clamp(12rem, 30vw, 16rem); }
+.ejecta-color { color: var(--ejecta); }
+.ejection-note { color: var(--muted); font-size: .88rem; }
+.ejection-readings h3 { margin-top: 1.1rem; }
+.ejection-readings dd { white-space: nowrap; }
+
+.momentum-bar {
+  position: relative;
+  height: .7rem;
+  margin-top: .5rem;
+  border-radius: 1rem;
+  background: var(--line);
+}
+
+.momentum-bar span { position: absolute; inset-block: 0; width: 0; }
+#negative-momentum { right: 50%; background: var(--ejecta); border-radius: 1rem 0 0 1rem; }
+#positive-momentum { left: 50%; background: var(--velocity); border-radius: 0 1rem 1rem 0; }
+.momentum-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; }
+#live-insight { margin: .65rem 0 0; }
+.count-control select { display: block; width: 100%; margin-top: .35rem; }
+#mass-flow { margin-bottom: 0; }
+
+.ejection-history { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.ejection-table {
+  overflow: auto;
+  max-height: 15rem;
+  margin: 0 0 .75rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+}
+
+.ejection-table table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .9rem; }
+.ejection-table th, .ejection-table td { padding: .5rem .7rem; text-align: left; }
+.ejection-table th { position: sticky; top: 0; background: var(--scene); }
+.ejection-table td { border-top: 1px solid var(--line); }
+.ejection-history th, .ejection-history td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ejection-history p:last-child { margin-bottom: 0; }
+.velocity-graph + .legend { margin-bottom: 0; }
+#comparison .readings p { margin: .75rem 0 0; }
+#model ~ h3 { margin-top: 1.3rem; }
+
+.math-formula { overflow-x: auto; }
+.math-formula math {
+  width: max-content;
+  font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math, serif;
+  font-size: clamp(1.05rem, 2.4vw, 1.22rem);
+}
+.math-formula > * + * { margin-top: .55rem; }
+.math-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .28em; }
+.cancelled-term {
+  background: linear-gradient(to bottom right, transparent 47%, var(--muted) 49%, var(--muted) 51%, transparent 53%);
+}
+
+@media (max-width: 32rem) {
+  .ejection-tabs button { flex: 1 1 auto; }
+  .math-formula { padding-inline: .65rem; }
+}
