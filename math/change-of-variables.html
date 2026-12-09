@@ -119,14 +119,39 @@
           </section>
         </div>
       </section>
+
+      <section class="candy-areas" aria-labelledby="cost-areas">
+        <h2 id="cost-areas">The bill as an area</h2>
+        <div class="cost-plot-grid">
+          <section aria-labelledby="mass-area">
+            <h3 id="mass-area">Integration over mass</h3>
+            <svg id="mass-cost-plot" class="cost-plot" role="img" aria-label="Price per gram against cumulative candy mass. The lemon and chocolate rectangles are shaded up to the mass poured."></svg>
+            <dl class="cost-readout">
+              <div><dt class="lemon">Lemon</dt><dd id="lemon-mass-area"></dd></div>
+              <div><dt class="chocolate">Chocolate</dt><dd id="chocolate-mass-area"></dd></div>
+              <div><dt>Total so far</dt><dd id="mass-area-total"></dd></div>
+            </dl>
+          </section>
+          <section aria-labelledby="time-area">
+            <h3 id="time-area">Integration over time</h3>
+            <svg id="time-cost-plot" class="cost-plot" role="img" aria-label="Cost per second against elapsed pouring time. The lemon and chocolate rectangles are shaded up to the elapsed time."></svg>
+            <dl class="cost-readout">
+              <div><dt class="lemon">Lemon</dt><dd id="lemon-time-area"></dd></div>
+              <div><dt class="chocolate">Chocolate</dt><dd id="chocolate-time-area"></dd></div>
+              <div><dt>Total so far</dt><dd id="time-area-total"></dd></div>
+            </dl>
+          </section>
+        </div>
+        <p class="area-note">The shading tracks the bill so far. The graphs use different axis scales, so rectangles that represent the same cost can occupy different numbers of pixels.</p>
+      </section>
     </section>
 
     <section class="panel explanation" aria-labelledby="model">
       <h2 id="model">Why the bills match</h2>
-      <p>With the slow-then-fast setting, the machine pours 50 g of lemon drops each second for two seconds. It then pours 150 g of chocolate each second for two seconds. Half the pouring time buys only a quarter of the candy by weight.</p>
-      <p><strong>By weight.</strong> The first 100 g costs $1. The next 300 g costs $2 per 100 g, so it adds $6. The bill is $7.</p>
-      <p><strong>By time.</strong> For lemon, the machine pours 50 g/s at 1 cent/g, so the cost rises by 50 cents each second. For chocolate, it pours 150 g/s at 2 cents/g, so the cost rises by $3 each second. Two seconds of each rate give the same $1 and $6.</p>
-      <p><strong>The substitution.</strong> Let <var>m</var>(<var>t</var>) be how much candy has landed, <var>q</var>(<var>t</var>) be the pouring rate, and <var>p</var>(<var>m</var>) be the price per gram of candy at mass coordinate <var>m</var>. The amount added in a short time is d<var>m</var> = <var>q</var>(<var>t</var>) d<var>t</var>. Multiplying the price in $/g by the flow in g/s gives the rate in $/s. The upper limit changes from the mass in the bag to the elapsed time.</p>
+      <p>Each rectangle has an area given by width × height. In the slow-then-fast setting, the machine pours lemon drops at 50 g/s and chocolate at 150 g/s. The two widths on the time graph are both 2 s. On the mass graph, those same pours span 100 g and 300 g.</p>
+      <p><strong>By mass.</strong> The lemon area is 100 g × $0.01/g = $1. The chocolate area is 300 g × $0.02/g = $6.</p>
+      <p><strong>By time.</strong> The width now measures seconds, so the height must measure dollars per second. Multiply the price per gram by the number of grams poured each second. The lemon area becomes 2 s × $0.50/s = $1. The chocolate area becomes 2 s × $3.00/s = $6. The new width and height give the same cost for each candy.</p>
+      <p><strong>The substitution.</strong> Let <var>m</var>(<var>t</var>) be how much candy has landed, <var>q</var>(<var>t</var>) be the pouring rate, and <var>p</var>(<var>m</var>) be the price per gram at mass coordinate <var>m</var>. The amount added in a short time is d<var>m</var> = <var>q</var>(<var>t</var>) d<var>t</var>. Integrating over mass uses the function <var>p</var> in $/g with bounds 0 to <var>m</var>(<var>t</var>) in grams. Integrating over time uses the function <var>p</var>(<var>m</var>(<var>τ</var>)) <var>q</var>(<var>τ</var>) in $/s with bounds 0 to <var>t</var> in seconds.</p>
       <p class="formula math-formula">
         <span class="math-line">
           <math display="block">
@@ -142,12 +167,27 @@
           </math>
         </span>
       </p>
-      <p>Each matching coloured segment contains the same candy and contributes the same cost in both descriptions. With a steady pour, the machine puts 200 g of each kind into the bag. That changes the mix and the bill. For either pour pattern, changing the integration variable gives two ways to total the same bag.</p>
+      <p>With a steady pour, the machine puts 200 g of each kind into the bag. That changes the mix and the bill. For either pour pattern, changing the integration variable keeps the cost of each corresponding interval the same.</p>
       <details class="model-assumptions">
         <summary>How the dispenser is modelled</summary>
-        <p>Each candy pours continuously at a constant rate for two seconds. The dispenser switches candies instantly. The illustration adds a piece for every 10 g poured, while the strips and bill update continuously. The model prorates prices by mass and rounds displayed charges to the nearest cent.</p>
+        <p>Each candy pours continuously at a constant rate for two seconds. The dispenser switches candies instantly. The illustration adds a piece for every 10 g poured, while the strips, areas and bill update continuously. The model prorates prices by mass and rounds displayed charges to the nearest cent.</p>
       </details>
-      <p class="rocket-link">The same substitution works with smoothly varying flow and negative contributions. <a href="change-of-variables-rocket.html">Explore the rocket exhaust example</a>.</p>
+
+      <h3 id="rocket-comparison">From candy to rocket exhaust</h3>
+      <p>Both examples accumulate a quantity per unit mass. You can integrate directly over mass, or multiply by the mass flow rate and integrate over time.</p>
+      <table class="rocket-comparison" aria-labelledby="rocket-comparison">
+        <thead>
+          <tr><th scope="col">Candy dispenser</th><th scope="col">Rocket exhaust</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Candy mass</td><td>Ejected fuel mass</td></tr>
+          <tr><td>Price per gram</td><td>Ground-frame exhaust velocity</td></tr>
+          <tr><td>Candy pouring rate</td><td>Fuel mass flow rate</td></tr>
+          <tr><td>Cost per second</td><td>Momentum per second</td></tr>
+          <tr><td>Accumulated cost</td><td>Accumulated momentum</td></tr>
+        </tbody>
+      </table>
+      <p class="rocket-link">The candy prices are positive. Exhaust velocity in the ground frame can be negative, so some fuel parcels can contribute negative momentum. <a href="change-of-variables-rocket.html">Explore the rocket exhaust example</a>.</p>
     </section>
   </main>
 </body>

@@ -21,7 +21,7 @@ function calculateBill(time, firstRate) {
   const costsPerSecond = [firstRate * pricePerKg[0], secondRate * pricePerKg[1]];
 
   return {
-    mass, masses, seconds, splitMass,
+    mass, masses, seconds, splitMass, costsPerSecond,
     chargesByWeight: masses.map((quantity, i) => pricePerKg[i] * quantity),
     chargesByTime: seconds.map((quantity, i) => costsPerSecond[i] * quantity),
   };
@@ -44,9 +44,15 @@ const timeTotal = byId('time-total');
 const massScale = byId('mass-scale');
 const massTrack = massScale.querySelectorAll('.receipt-track span');
 const timeTrack = byId('time-scale').querySelectorAll('.receipt-track span');
+const massCostPlot = byId('mass-cost-plot');
+const timeCostPlot = byId('time-cost-plot');
+const massAreaTotal = byId('mass-area-total');
+const timeAreaTotal = byId('time-area-total');
 const priceRows = document.querySelectorAll('.candy-prices li');
 const weightRows = candyTypes.map(type => byId(`${type}-mass-charge`));
 const timeRows = candyTypes.map(type => byId(`${type}-time-charge`));
+const massAreaRows = candyTypes.map(type => byId(`${type}-mass-area`));
+const timeAreaRows = candyTypes.map(type => byId(`${type}-time-area`));
 const pieces = Array.from({ length: Math.round(bagCapacity / pieceMass) }, (_, index) => {
   const piece = document.createElement('span');
   piece.className = 'candy-piece';
@@ -60,6 +66,67 @@ let firstRate;
 let playing = false;
 let previousFrame = null;
 let frame = 0;
+let shadeMassPlot;
+let shadeTimePlot;
+
+function drawCostPlot(svg, { split, extent, rates, labelX, labelY, formatX }) {
+  const width = svg.clientWidth;
+  const height = svg.clientHeight;
+  const left = 50;
+  const right = width - 18;
+  const top = 29;
+  const bottom = height - 38;
+  const scaleX = (right - left) / extent;
+  const scaleY = (bottom - top) / (Math.max(...rates) * 1.12);
+  const x = value => left + value * scaleX;
+  const y = value => bottom - value * scaleY;
+  const edges = [0, split, extent];
+  const line = (x1, y1, x2, y2, style) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${style}"/>`;
+  const text = (x, y, label, anchor = 'middle') =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}">${label}</text>`;
+
+  const xTicks = edges.map(value =>
+    line(x(value), top, x(value), bottom, 'cost-gridline')
+    + text(x(value), bottom + 16, formatX(value))
+  ).join('');
+  const yTicks = [0, ...rates].map(value =>
+    line(left, y(value), right, y(value), 'cost-gridline')
+    + text(left - 6, y(value) + 4, dollars(value), 'end')
+  ).join('');
+  const shades = rates.map((rate, i) =>
+    `<rect class="cost-shade ${candyTypes[i]}" x="${x(edges[i])}" y="${y(rate)}" width="0" height="${bottom - y(rate)}"/>`
+  ).join('');
+  const steps = rates.map((rate, i) =>
+    line(x(edges[i]), y(rate), x(edges[i + 1]), y(rate), `cost-step ${candyTypes[i]}`)
+  ).join('');
+
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.innerHTML = `
+    ${xTicks}${yTicks}${shades}
+    ${line(left, bottom, right, bottom, 'cost-axis')}
+    ${line(left, top, left, bottom, 'cost-axis')}
+    ${line(x(split), y(rates[0]), x(split), y(rates[1]), 'cost-transition')}
+    ${steps}
+    ${text(12, 18, labelY, 'start')}
+    ${text((left + right) / 2, height - 7, labelX)}
+  `;
+  const rectangles = svg.querySelectorAll('.cost-shade');
+  // Use the same axis scale for the steps and for the portion shaded so far.
+  return quantities => rectangles.forEach((rect, i) => rect.setAttribute('width', quantities[i] * scaleX));
+}
+
+function layoutCostPlots() {
+  const { splitMass, costsPerSecond } = calculateBill(totalDuration, firstRate);
+  shadeMassPlot = drawCostPlot(massCostPlot, {
+    split: splitMass, extent: bagCapacity, rates: pricePerKg.map(price => price / 1000),
+    labelX: 'Cumulative candy mass (g)', labelY: 'Price per gram ($/g)', formatX: grams,
+  });
+  shadeTimePlot = drawCostPlot(timeCostPlot, {
+    split: phaseDuration, extent: totalDuration, rates: costsPerSecond,
+    labelX: 'Elapsed pouring time (s)', labelY: 'Cost per second ($/s)', formatX: String,
+  });
+}
 
 function setText(element, text) {
   if (element.textContent !== text) element.textContent = text;
@@ -85,11 +152,21 @@ function render() {
     } else {
       priceRows[i].removeAttribute('aria-current');
     }
-    setText(weightRows[i], `${grams(bill.masses[i])} g · ${dollars(bill.chargesByWeight[i])}`);
-    setText(timeRows[i], `${bill.seconds[i].toFixed(2)} s · ${dollars(bill.chargesByTime[i])}`);
+    const massCharge = dollars(bill.chargesByWeight[i]);
+    const timeCharge = dollars(bill.chargesByTime[i]);
+    setText(weightRows[i], `${grams(bill.masses[i])} g · ${massCharge}`);
+    setText(timeRows[i], `${bill.seconds[i].toFixed(2)} s · ${timeCharge}`);
+    setText(massAreaRows[i], massCharge);
+    setText(timeAreaRows[i], timeCharge);
   }
-  setText(weightTotal, dollars(bill.chargesByWeight[0] + bill.chargesByWeight[1]));
-  setText(timeTotal, dollars(bill.chargesByTime[0] + bill.chargesByTime[1]));
+  const totalByMass = dollars(bill.chargesByWeight[0] + bill.chargesByWeight[1]);
+  const totalByTime = dollars(bill.chargesByTime[0] + bill.chargesByTime[1]);
+  setText(weightTotal, totalByMass);
+  setText(timeTotal, totalByTime);
+  setText(massAreaTotal, totalByMass);
+  setText(timeAreaTotal, totalByTime);
+  shadeMassPlot(bill.masses);
+  shadeTimePlot(bill.seconds);
   pieces.forEach((piece, index) => {
     const visible = index < pieceCount;
     if (piece.classList.contains('filled') === visible) return;
@@ -140,6 +217,7 @@ function changePattern() {
     const type = index < Math.round(split / pieceMass) ? 'lemon' : 'chocolate';
     piece.className = `candy-piece ${type}`;
   });
+  layoutCostPlots();
   render();
 }
 
@@ -170,3 +248,10 @@ slider.addEventListener('input', () => {
 });
 pattern.addEventListener('change', changePattern);
 changePattern();
+
+const resizeCostPlots = new ResizeObserver(() => {
+  layoutCostPlots();
+  render();
+});
+resizeCostPlots.observe(massCostPlot);
+resizeCostPlots.observe(timeCostPlot);
