@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare the momentum of ejected rocket fuel integrated over cumulative mass and over time.">
+  <title>Change of variables with rocket exhaust | Physics Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="change-of-variables-rocket.css">
+  <script defer src="../theme.js"></script>
+  <script defer src="change-of-variables-rocket.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="../index.html">Physics Lab</a>
+      <button id="theme" type="button">Dark mode</button>
+    </nav>
+  </header>
+  <main class="change-of-variables">
+    <h1>Change of variables in integration</h1>
+    <p class="intro">Track the momentum of ejected rocket fuel. Add it up over cumulative mass or over time to compare two descriptions of the same process.</p>
+    <p><a href="change-of-variables.html">Try the candy counter example</a></p>
+
+    <div class="panel">
+      <section aria-labelledby="experiment">
+        <div class="motion-heading">
+          <h2 id="experiment">One process, two coordinates</h2>
+          <span class="phase-label" id="phase" role="status">Ready</span>
+        </div>
+        <div class="timeline">
+          <div class="timeline-heading">
+            <label for="time">Simulation time</label>
+            <output id="time-value" for="time" aria-live="off"></output>
+          </div>
+          <input id="time" type="range" min="0" max="1" step="any" value="0">
+        </div>
+        <div class="transport">
+          <button class="primary" id="play" type="button">Play</button>
+          <button id="pause" type="button" disabled>Pause</button>
+          <button id="reset-timeline" type="button">Reset timeline</button>
+          <div class="playback-speed">
+            <label for="speed">Speed</label>
+            <select id="speed">
+              <option value=".25">0.25×</option>
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
+        </div>
+        <dl class="current-values">
+          <div><dt>Ejected mass <var>μ</var></dt><dd id="mass-now"></dd></div>
+          <div><dt>Mass flow <var>q</var>(<var>t</var>)</dt><dd id="flow-now"></dd></div>
+          <div><dt>Exhaust velocity <var>v</var><sub>e</sub></dt><dd id="velocity-now"></dd></div>
+        </dl>
+
+        <div class="momentum-plots">
+          <section aria-labelledby="mass-view">
+            <h3 id="mass-view">By cumulative mass</h3>
+            <svg id="mass-plot" class="scene plot" role="img" aria-label="Ground-frame exhaust velocity against cumulative ejected mass. Shading to the left of the dashed line shows momentum accumulated so far."></svg>
+            <p class="momentum-result">
+              <math>
+                <msub><mi>P</mi><mi>f</mi></msub><mo>=</mo>
+                <msubsup><mo>∫</mo><mn>0</mn><mrow><mi>μ</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msubsup>
+                <msub><mi>v</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>μ</mi><mo stretchy="false">)</mo>
+                <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>μ</mi>
+              </math>
+              <strong id="mass-momentum"></strong>
+            </p>
+            <p class="calculation">Numerical integration over mass</p>
+          </section>
+          <section aria-labelledby="time-view">
+            <h3 id="time-view">By ejection time</h3>
+            <svg id="time-plot" class="scene plot" role="img" aria-label="Momentum flow rate against time. Shading to the left of the dashed line shows momentum accumulated so far."></svg>
+            <p class="momentum-result">
+              <math>
+                <msub><mi>P</mi><mi>f</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup>
+                <msub><mi>v</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo>
+                <mi>q</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo>
+                <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+              </math>
+              <strong id="time-momentum"></strong>
+            </p>
+            <p class="calculation">Analytical integration over time</p>
+          </section>
+        </div>
+        <ul class="legend plot-key">
+          <li class="positive-key">Positive momentum</li>
+          <li class="negative-key">Negative momentum</li>
+          <li class="interval-key">Matching interval</li>
+          <li class="cursor-key">Current coordinate</li>
+        </ul>
+        <p class="plot-note">The horizontal mass axis labels the fuel in ejection order. The plots use different axis units and scales, so equal momentum does not require equal pixel areas.</p>
+      </section>
+
+      <section class="integration-section" aria-labelledby="interval-mapping">
+        <h2 id="interval-mapping">How the intervals correspond</h2>
+        <p class="plot-note">Scrub through the run to see eight equal time intervals map to mass intervals whose widths depend on the flow. The outline shows the full matching interval, which can include fuel still to be ejected. The dashed line marks the current position on each axis.</p>
+        <div class="interval-layout">
+          <svg id="mapping" class="scene plot" role="img" aria-label="Bands connect eight equal time intervals to their corresponding cumulative mass intervals. The current interval is outlined on both rows."></svg>
+          <section class="readings" aria-labelledby="interval-title">
+            <h3 id="interval-title">Matching interval</h3>
+            <dl>
+              <dt>Time interval</dt><dd id="interval-time"></dd>
+              <dt>Mass interval</dt><dd id="interval-mass"></dd>
+              <dt>Duration Δ<var>t</var></dt><dd id="interval-dt"></dd>
+              <dt>Ejected mass Δ<var>μ</var></dt><dd id="interval-dm"></dd>
+              <dt>Average flow Δ<var>μ</var>/Δ<var>t</var></dt><dd id="interval-flow"></dd>
+              <dt>Full interval momentum</dt><dd id="interval-momentum"></dd>
+            </dl>
+          </section>
+        </div>
+      </section>
+
+      <section class="integration-section" aria-labelledby="mass-flow">
+        <h2 id="mass-flow">Mass flow rate</h2>
+        <p class="plot-note">The shaded area gives the accumulated ejected mass
+          <math>
+            <mi>μ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><mi>q</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo>
+            <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+          </math>.
+          Its units are kilograms. Multiplying the rate by exhaust velocity gives the momentum flow rate in the plot above.</p>
+        <svg id="flow-plot" class="scene plot" role="img" aria-label="Mass flow rate against time. Shading to the left of the dashed line shows the mass ejected so far."></svg>
+      </section>
+
+      <section class="integration-section" aria-labelledby="parameters">
+        <h2 id="parameters">Parameters</h2>
+        <div class="parameter-grid">
+          <div class="control"><span><label for="fuel-mass">Total fuel mass <var>M</var><sub>f</sub></label><output id="fuel-mass-value" for="fuel-mass" aria-live="off"></output></span>
+            <input id="fuel-mass" type="range" min="2" max="30" step="1" value="12">
+          </div>
+          <div class="control"><span><label for="duration">Ejection duration <var>T</var></label><output id="duration-value" for="duration" aria-live="off"></output></span>
+            <input id="duration" type="range" min="2" max="20" step="1" value="8">
+          </div>
+          <div class="control"><span><label for="variation">Flow variation <var>a</var></label><output id="variation-value" for="variation" aria-live="off"></output></span>
+            <input id="variation" type="range" min="-.9" max=".9" step=".05" value=".65">
+          </div>
+          <div class="control"><span><label for="initial-velocity">Initial exhaust velocity <var>v</var><sub>0</sub></label><output id="initial-velocity-value" for="initial-velocity" aria-live="off"></output></span>
+            <input id="initial-velocity" type="range" min="-20" max="20" step="1" value="-12">
+          </div>
+          <div class="control"><span><label for="final-velocity">Final exhaust velocity <var>v</var><sub>1</sub></label><output id="final-velocity-value" for="final-velocity" aria-live="off"></output></span>
+            <input id="final-velocity" type="range" min="-20" max="20" step="1" value="4">
+          </div>
+        </div>
+        <div class="transport parameter-actions">
+          <button id="constant-flow" type="button">Constant flow</button>
+          <button id="reset-parameters" type="button">Reset parameters</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel explanation" aria-labelledby="model">
+      <h2 id="model">Why the two integrals agree</h2>
+      <p>Imagine collecting all the ejected fuel and labelling it in ejection order. The cumulative mass coordinate <var>μ</var> tells you how many kilograms had been ejected when a portion left. It labels the collection independently of where the exhaust is in space. A small portion contributes its mass d<var>μ</var> times its signed ground-frame velocity <var>v</var><sub>e</sub>. Integrating from zero to <var>μ</var>(<var>t</var>) sums the fuel ejected so far. The complete collection extends to <var>M</var><sub>f</sub>.</p>
+      <p>Watching the ejection instead, we record the fuel as it passes through the nozzle. The flow rate <var>q</var>(<var>t</var>) is a mass density with respect to time, measured in kg/s. The factor d<var>μ</var>/d<var>t</var> converts a small duration into the mass ejected in that duration.</p>
+      <p class="formula math-formula">
+        <math display="block">
+          <mi mathvariant="normal">d</mi><mi>μ</mi><mo>=</mo><mi>q</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo>
+          <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+        </math>
+        <span class="math-line">
+          <math display="block">
+            <msubsup><mo>∫</mo><mn>0</mn><mrow><mi>μ</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msubsup>
+            <msub><mi>v</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>μ</mi><mo stretchy="false">)</mo>
+            <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>μ</mi>
+          </math>
+          <math display="block">
+            <mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup>
+            <msub><mi>v</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo>
+            <mi>q</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo>
+            <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+          </math>
+        </span>
+      </p>
+      <p>The integrand, bounds and units transform together. The velocity is evaluated at the corresponding ejection time and multiplied by <var>q</var>. The mass endpoints 0 and <var>μ</var>(<var>t</var>) become the time endpoints 0 and <var>t</var>. On the mass plot the units multiply as (m/s) × kg. On the time plot they multiply as (m/s) × (kg/s) × s. Both give kg·m/s. Velocity integrated over time alone would give a displacement.</p>
+      <p>For any interval [<var>t</var><sub>1</sub>, <var>t</var><sub>2</sub>], the corresponding mass bounds are <var>μ</var>(<var>t</var><sub>1</sub>) and <var>μ</var>(<var>t</var><sub>2</sub>). The mass between them equals
+        <math>
+          <msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup>
+          <mi>q</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo>
+          <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+        </math>.
+        Both descriptions therefore include exactly the same fuel with the same velocities, so their signed momentum contributions match, even when positive and negative contributions cancel within an interval.</p>
+
+      <h3>The prescribed flow and its inverse</h3>
+      <p>Let <var>s</var> = <var>t</var>/<var>T</var>, where <var>T</var> is the ejection duration, and take forward as positive. The model uses</p>
+      <p class="formula math-formula">
+        <math display="block">
+          <mi>q</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+          <mfrac><msub><mi>M</mi><mi>f</mi></msub><mi>T</mi></mfrac>
+          <mo stretchy="false">[</mo><mn>1</mn><mo>+</mo><mi>a</mi><mo stretchy="false">(</mo><mn>2</mn><mi>s</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo>
+        </math>
+        <math display="block">
+          <mi>μ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+          <msub><mi>M</mi><mi>f</mi></msub><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo><mi>s</mi><mo>+</mo>
+          <mi>a</mi><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="false">]</mo>
+        </math>
+        <math display="block">
+          <msub><mi>v</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mo>+</mo>
+          <mo stretchy="false">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mi>s</mi>
+        </math>
+      </p>
+      <p>The flow is positive for every allowed <var>a</var>, so cumulative mass rises from <var>μ</var>(0) = 0 to <var>μ</var>(<var>T</var>) = <var>M</var><sub>f</sub>. Each cumulative mass corresponds to one time. Set <var>z</var> = <var>μ</var>/<var>M</var><sub>f</sub> and solve <var>a</var><var>s</var>² + (1 − <var>a</var>)<var>s</var> = <var>z</var> for the root between 0 and 1. Rationalizing the quadratic solution gives a form that also works for constant flow.</p>
+      <p class="formula math-formula">
+        <math display="block">
+          <mi>s</mi><mo stretchy="false">(</mo><mi>μ</mi><mo stretchy="false">)</mo><mo>=</mo>
+          <mfrac>
+            <mrow><mn>2</mn><mi>z</mi></mrow>
+            <mrow>
+              <mn>1</mn><mo>−</mo><mi>a</mi><mo>+</mo>
+              <msqrt>
+                <msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo>)</mo></mrow><mn>2</mn></msup>
+                <mo>+</mo><mn>4</mn><mi>a</mi><mi>z</mi>
+              </msqrt>
+            </mrow>
+          </mfrac>
+        </math>
+        <math display="block">
+          <msub><mi>v</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>μ</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mo>+</mo>
+          <mo stretchy="false">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>0</mn></msub><mo stretchy="false">)</mo>
+          <mi>s</mi><mo stretchy="false">(</mo><mi>μ</mi><mo stretchy="false">)</mo>
+        </math>
+      </p>
+      <p>At <var>a</var> = 0, <var>s</var>(<var>μ</var>) = <var>μ</var>/<var>M</var><sub>f</sub>, so equal time intervals map to equal mass intervals. Changing <var>a</var> changes when the fuel is ejected while holding total mass and duration fixed. It changes how much fuel leaves at each velocity, which can change the total momentum. Switching integration coordinates for a fixed <var>a</var> leaves the ejection and its total momentum the same.</p>
+
+      <h3>From the time integral to the rocket equation</h3>
+      <p>If the rocket moves forward at ground speed <var>V</var> and ejects fuel backward at speed <var>u</var> relative to itself, the ground-frame exhaust velocity is <var>v</var><sub>e</sub> = <var>V</var> − <var>u</var>. When <var>V</var> &gt; <var>u</var>, the exhaust still travels forward in the ground frame.</p>
+      <p>The fundamental theorem of calculus gives d<var>P</var><sub>f</sub>/d<var>t</var> = <var>v</var><sub>e</sub><var>q</var>. With no external forces, the remaining rocket’s momentum changes at the opposite rate. Writing its remaining mass as <var>m</var> gives d(<var>mV</var>)/d<var>t</var> = −<var>v</var><sub>e</sub><var>q</var>. Since d<var>m</var>/d<var>t</var> = −<var>q</var>, the product rule gives</p>
+      <p class="formula math-formula">
+        <math display="block">
+          <mi>m</mi><mfrac><mrow><mi mathvariant="normal">d</mi><mi>V</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo>
+          <mo stretchy="false">(</mo><mi>V</mi><mo>−</mo><msub><mi>v</mi><mi>e</mi></msub><mo stretchy="false">)</mo><mi>q</mi><mo>=</mo><mi>u</mi><mi>q</mi>
+        </math>
+      </p>
+      <p>For constant relative exhaust speed <var>u</var>, integrating this equation gives the ideal rocket equation.</p>
+      <p class="formula math-formula">
+        <math display="block">
+          <mi>V</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo>
+          <mi>u</mi><mspace width="0.15em"/><mi>ln</mi>
+          <mrow><mo>[</mo>
+            <mfrac><mrow><mi>m</mi><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mrow><mi>m</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></mfrac>
+          <mo>]</mo></mrow>
+        </math>
+      </p>
+      <p>Here the flow and ground-frame exhaust velocity are illustrative prescribed profiles. The simulation computes the fuel’s momentum without solving for the rocket’s motion or enforcing a constant <var>u</var>.</p>
+      <p>To see how individual ejections approach continuous propulsion, try <a href="../mechanics/kart-to-rocket.html">From Kart to Rocket — Conservation of Momentum</a>.</p>
+
+      <details class="model-assumptions">
+        <summary>Modelling assumptions and numerical methods</summary>
+        <p>The model is one-dimensional and assumes each fuel portion retains its velocity after ejection. The prescribed profiles describe the outgoing fuel, and a complete propulsion model would also solve for the rocket’s motion and account for any external forces.</p>
+        <p>The mass integral uses adaptive Simpson quadrature applied to the inverse-based velocity. For the time integral, substituting <var>s</var> = <var>t</var>/<var>T</var> gives a quadratic integrand in <var>s</var>. Integrating that polynomial gives</p>
+        <p class="formula math-formula">
+          <span class="math-line">
+            <math display="block">
+              <msub><mi>P</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+              <msub><mi>v</mi><mn>0</mn></msub><mi>μ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+            </math>
+            <math display="block">
+              <mo>+</mo><msub><mi>M</mi><mi>f</mi></msub>
+              <mo stretchy="false">(</mo><msub><mi>v</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>0</mn></msub><mo stretchy="false">)</mo>
+            </math>
+            <math display="block">
+              <mo>⋅</mo>
+              <mrow>
+                <mo>[</mo>
+                <mfrac>
+                  <mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo><msup><mi>s</mi><mn>2</mn></msup></mrow>
+                  <mn>2</mn>
+                </mfrac>
+                <mo>+</mo><mfrac><mrow><mn>2</mn><mi>a</mi><msup><mi>s</mi><mn>3</mn></msup></mrow><mn>3</mn></mfrac>
+                <mo>]</mo>
+              </mrow>
+            </math>
+          </span>
+        </p>
+        <p id="integration-difference"></p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

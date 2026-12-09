@@ -1,0 +1,165 @@
+.change-of-variables {
+  --interval: light-dark(#93600d, #f5bb60);
+}
+.change-of-variables h1 {
+  font-size: clamp(2.4rem, 5.2vw, 4rem);
+}
+.change-of-variables .motion-heading h2 {
+  margin-bottom: 0;
+}
+.change-of-variables .phase-label {
+  white-space: nowrap;
+}
+.current-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  margin: 1rem 0 1.25rem;
+}
+.current-values div {
+  padding: .55rem .75rem;
+  border-radius: .55rem;
+  background: var(--bg);
+}
+.current-values dt, .calculation, .plot-note {
+  color: var(--muted);
+  font-size: .9rem;
+}
+.current-values dd {
+  font-weight: 650;
+  text-align: left;
+}
+.momentum-plots, .interval-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.change-of-variables .plot {
+  height: 14.5rem;
+}
+.change-of-variables #mapping {
+  height: 11rem;
+}
+.change-of-variables #flow-plot {
+  height: 11.5rem;
+  max-width: 42rem;
+}
+.momentum-result {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .15rem 1rem;
+  margin: .55rem 0 .1rem;
+}
+.momentum-result strong {
+  font-variant-numeric: tabular-nums;
+}
+.calculation {
+  margin: 0;
+}
+.plot-key {
+  padding: 0;
+  margin-block: 1rem .5rem;
+  list-style: none;
+}
+.positive-key { --swatch: var(--normal); }
+.negative-key { --swatch: var(--gravity); }
+.interval-key { --swatch: var(--interval); }
+.cursor-key { --swatch: var(--ink); }
+.plot-key li::before {
+  content: "";
+  display: inline-block;
+  width: .75rem;
+  height: .75rem;
+  box-sizing: border-box;
+  margin-right: .4rem;
+  vertical-align: -.05em;
+  border-radius: .12rem;
+  background: var(--swatch);
+}
+.plot-key .interval-key::before {
+  border: 2px solid var(--swatch);
+  background: transparent;
+}
+.plot-key .cursor-key::before {
+  border-left: 2px dashed var(--swatch);
+  border-radius: 0;
+  background: transparent;
+}
+.plot-note {
+  margin-bottom: .85rem;
+}
+.integration-section {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.interval-layout {
+  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
+  align-items: start;
+}
+.interval-layout .readings dl {
+  grid-template-columns: minmax(0, 1fr) auto;
+  font-size: .9rem;
+}
+.interval-layout .readings dt, .interval-layout .readings dd {
+  padding-block: .28rem;
+}
+.parameter-actions {
+  margin: 0;
+}
+.plot text {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.plot .plot-title {
+  fill: var(--ink);
+  font-weight: 650;
+}
+.plot-grid { stroke: var(--line); }
+.plot-axis { stroke: var(--muted); }
+.plot-curve {
+  fill: none;
+  stroke: var(--velocity);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.plot-positive { fill: var(--normal); }
+.plot-negative { fill: var(--gravity); }
+.plot-mass-area { fill: var(--velocity); }
+.plot-positive, .plot-negative, .plot-mass-area { fill-opacity: .35; }
+.plot-interval {
+  fill: var(--interval);
+  fill-opacity: .09;
+}
+.plot-outline {
+  fill: none;
+  stroke: var(--interval);
+  stroke-width: 1.5;
+}
+.plot-cursor {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.plot-point { fill: var(--ink); }
+.mapping-band, .mapping-bar {
+  fill: var(--velocity);
+  stroke: var(--velocity);
+  stroke-opacity: .35;
+}
+.mapping-band { fill-opacity: .05; }
+.mapping-bar { fill-opacity: .14; }
+@media (max-width: 49rem) {
+  .momentum-plots, .interval-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 32rem) {
+  .current-values { grid-template-columns: minmax(0, 1fr); }
+  .current-values div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .5rem;
+  }
+  .change-of-variables .parameter-grid .control > span { flex-wrap: wrap; }
+}

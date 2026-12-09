@@ -1,9 +1,3 @@
-@font-face {
-  font-family: "STIX Two Math";
-  src: url("fonts/stix-two-math.woff2") format("woff2");
-  font-display: swap;
-}
-
 :root {
   --ejecta: #925019;
   --vehicle-body: #347e7a;
@@ -72,19 +66,10 @@
 #comparison .readings p { margin: .75rem 0 0; }
 #model ~ h3 { margin-top: 1.3rem; }
 
-.math-formula { overflow-x: auto; }
-.math-formula math {
-  width: max-content;
-  font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math, serif;
-  font-size: clamp(1.05rem, 2.4vw, 1.22rem);
-}
-.math-formula > * + * { margin-top: .55rem; }
-.math-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .28em; }
 .cancelled-term {
   background: linear-gradient(to bottom right, transparent 47%, var(--muted) 49%, var(--muted) 51%, transparent 53%);
 }
 
 @media (max-width: 32rem) {
   .ejection-tabs button { flex: 1 1 auto; }
-  .math-formula { padding-inline: .65rem; }
 }

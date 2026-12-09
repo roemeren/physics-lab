@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fill a bag of candy and total the bill two ways to see how a change of integration variable works.">
+  <title>Change of variables in integration | Physics Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="change-of-variables.css">
+  <script defer src="../theme.js"></script>
+  <script defer src="change-of-variables.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="../index.html">Physics Lab</a>
+      <button id="theme" type="button">Dark mode</button>
+    </nav>
+  </header>
+  <main class="candy-counter">
+    <h1>Change of variables in integration</h1>
+    <p class="intro">Lemon drops first, then a rush of chocolate. Fill a bag and see if counting by grams or by seconds gives you the same bill.</p>
+
+    <section class="panel" aria-labelledby="counter">
+      <div class="motion-heading">
+        <h2 id="counter">The candy counter</h2>
+        <span class="phase-label" id="phase" role="status">Ready</span>
+      </div>
+      <div class="pour-workspace">
+        <div class="scene candy-scene" aria-hidden="true">
+          <div class="chute"></div>
+          <div class="candy-bag" id="candy-bag"></div>
+          <p>Each piece represents 10 g</p>
+        </div>
+        <div class="pour-controls">
+          <div class="bag-reading">
+            <label for="bag-mass">Candy in the bag</label>
+            <output id="bag-mass" aria-live="off"></output>
+          </div>
+          <ul class="candy-prices" aria-label="Candy prices and pouring rates">
+            <li class="lemon">
+              <span class="candy-name">Lemon drops</span>
+              <span>$1 per 100 g <span id="lemon-flow"></span></span>
+            </li>
+            <li class="chocolate">
+              <span class="candy-name">Chocolate bites</span>
+              <span>$2 per 100 g <span id="chocolate-flow"></span></span>
+            </li>
+          </ul>
+          <div class="timeline">
+            <div class="timeline-heading">
+              <label for="time">Pouring time</label>
+              <output id="time-value" for="time" aria-live="off"></output>
+            </div>
+            <div class="timeline-control">
+              <div class="timeline-track" aria-hidden="true">
+                <span class="lemon"></span><span class="chocolate"></span>
+              </div>
+              <input id="time" type="range" min="0" max="4" step="0.05" value="0">
+            </div>
+          </div>
+          <div class="transport">
+            <button class="primary" id="play" type="button">Play</button>
+            <button id="pause" type="button" disabled>Pause</button>
+            <button id="reset-timeline" type="button">Reset timeline</button>
+            <div class="playback-speed">
+              <label for="speed">Speed</label>
+              <select id="speed">
+                <option value=".25">0.25×</option>
+                <option value=".5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+            </div>
+          </div>
+          <form class="pour-pattern">
+            <label for="pattern">Pour pattern</label>
+            <select id="pattern">
+              <option value="rush" selected>Slow, then fast</option>
+              <option value="steady">Steady</option>
+            </select>
+            <button id="reset-parameters" type="button">Reset parameters</button>
+          </form>
+        </div>
+      </div>
+
+      <section class="candy-receipts" aria-labelledby="receipts">
+        <h2 id="receipts">One bag, two ways to total the bill</h2>
+        <div class="halfway-prompt">
+          <p>Half the pouring time. Half the bag?</p>
+          <button id="halfway" type="button">Jump to halfway</button>
+        </div>
+        <div class="receipt-grid">
+          <section class="receipt readings" aria-labelledby="mass-receipt">
+            <h3 id="mass-receipt">By weight</h3>
+            <p>Grams of candy × price per gram</p>
+            <div class="receipt-scale" id="mass-scale" aria-hidden="true">
+              <div class="receipt-track"><span class="lemon"></span><span class="chocolate"></span></div>
+              <div class="receipt-ticks"><span>0 g</span><span id="mass-split"></span><span>400 g</span></div>
+            </div>
+            <dl>
+              <dt class="lemon">Lemon drops <small>1¢/g</small></dt><dd id="lemon-mass-charge"></dd>
+              <dt class="chocolate">Chocolate bites <small>2¢/g</small></dt><dd id="chocolate-mass-charge"></dd>
+              <dt>Total by weight</dt><dd id="mass-total"></dd>
+            </dl>
+          </section>
+          <section class="receipt readings" aria-labelledby="time-receipt">
+            <h3 id="time-receipt">By time</h3>
+            <p>Seconds of pouring × cost per second</p>
+            <div class="receipt-scale" id="time-scale" aria-hidden="true">
+              <div class="receipt-track"><span class="lemon"></span><span class="chocolate"></span></div>
+              <div class="receipt-ticks"><span>0 s</span><span>2 s</span><span>4 s</span></div>
+            </div>
+            <dl>
+              <dt class="lemon">Lemon drops <small id="lemon-time-rate"></small></dt><dd id="lemon-time-charge"></dd>
+              <dt class="chocolate">Chocolate bites <small id="chocolate-time-rate"></small></dt><dd id="chocolate-time-charge"></dd>
+              <dt>Total by time</dt><dd id="time-total"></dd>
+            </dl>
+          </section>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel explanation" aria-labelledby="model">
+      <h2 id="model">Why the bills match</h2>
+      <p>With the slow-then-fast setting, the machine pours 50 g of lemon drops each second for two seconds. It then pours 150 g of chocolate each second for two seconds. Half the pouring time buys only a quarter of the candy by weight.</p>
+      <p><strong>By weight.</strong> The first 100 g costs $1. The next 300 g costs $2 per 100 g, so it adds $6. The bill is $7.</p>
+      <p><strong>By time.</strong> For lemon, the machine pours 50 g/s at 1 cent/g, so the cost rises by 50 cents each second. For chocolate, it pours 150 g/s at 2 cents/g, so the cost rises by $3 each second. Two seconds of each rate give the same $1 and $6.</p>
+      <p><strong>The substitution.</strong> Let <var>m</var>(<var>t</var>) be how much candy has landed, <var>q</var>(<var>t</var>) be the pouring rate, and <var>p</var>(<var>m</var>) be the price per gram of candy at mass coordinate <var>m</var>. The amount added in a short time is d<var>m</var> = <var>q</var>(<var>t</var>) d<var>t</var>. Multiplying the price in $/g by the flow in g/s gives the rate in $/s. The upper limit changes from the mass in the bag to the elapsed time.</p>
+      <p class="formula math-formula">
+        <span class="math-line">
+          <math display="block">
+            <msubsup><mo>∫</mo><mn>0</mn><mrow><mi>m</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msubsup>
+            <mi>p</mi><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo>
+            <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>m</mi>
+          </math>
+          <math display="block">
+            <mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup>
+            <mi>p</mi><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo>
+            <mi>q</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo>
+            <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+          </math>
+        </span>
+      </p>
+      <p>Each matching coloured segment contains the same candy and contributes the same cost in both descriptions. With a steady pour, the machine puts 200 g of each kind into the bag. That changes the mix and the bill. For either pour pattern, changing the integration variable gives two ways to total the same bag.</p>
+      <details class="model-assumptions">
+        <summary>How the dispenser is modelled</summary>
+        <p>Each candy pours continuously at a constant rate for two seconds. The dispenser switches candies instantly. The illustration adds a piece for every 10 g poured, while the strips and bill update continuously. The model prorates prices by mass and rounds displayed charges to the nearest cent.</p>
+      </details>
+      <p class="rocket-link">The same substitution works with smoothly varying flow and negative contributions. <a href="change-of-variables-rocket.html">Explore the rocket exhaust example</a>.</p>
+    </section>
+  </main>
+</body>
+</html>
