@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "STIX Two Math";
+  src: url("mechanics/fonts/stix-two-math.woff2") format("woff2");
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
   --bg: #f3f5f8;
@@ -179,6 +185,14 @@ dd { margin: 0; text-align: right; }
 .explanation { margin-top: 1rem; }
 .explanation p { max-width: 78ch; }
 .formula { padding: .65rem .85rem; border-left: 3px solid var(--accent); background: var(--scene); overflow-wrap: anywhere; }
+math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math, serif; }
+.math-formula { overflow-x: auto; }
+.math-formula math {
+  width: max-content;
+  font-size: clamp(1.05rem, 2.4vw, 1.22rem);
+}
+.math-formula > * + * { margin-top: .55rem; }
+.math-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .28em; }
 .model-assumptions {
   border: 1px solid var(--line);
   border-radius: .65rem;
@@ -187,4 +201,7 @@ dd { margin: 0; text-align: right; }
 .model-assumptions summary { padding: .75rem 1rem; color: var(--accent); font-weight: 650; cursor: pointer; }
 .model-assumptions > :not(summary) { margin-inline: 1rem; }
 @media (max-width: 49rem) { .workspace { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 32rem) { .parameter-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 32rem) {
+  .parameter-grid { grid-template-columns: minmax(0, 1fr); }
+  .math-formula { padding-inline: .65rem; }
+}
