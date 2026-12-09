@@ -1,5 +1,11 @@
 # Physics Lab conventions
 
+## Start from current main
+
+Before editing the repository, inspect the working tree with `git status --short --branch` and refresh the remote branch with `git fetch origin main`. Read the current conventions with `git show origin/main:AGENTS.md`, especially when the checkout was created earlier.
+
+Use the fetched `origin/main` as the base for new work unless the task targets a specific revision. Check the current base with `git merge-base --is-ancestor origin/main HEAD`. If the branch is clean and only behind, update it with `git merge --ff-only origin/main`. Preserve existing work on a dirty or divergent branch and use a separate worktree based on `origin/main` when needed. If the fetch fails, report which local revision you can verify and that the remote version is unverified.
+
 ## Consistent and reusable design
 
 Use the [bouncing mass simulation](mechanics/bounce.html) as the primary visual and interaction reference for future simulations. Adapt the visualization and layout to the physical problem. Follow these patterns where they help explain the motion or make the simulation easier to use.
