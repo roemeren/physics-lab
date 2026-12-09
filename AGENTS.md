@@ -5,8 +5,10 @@
 Use the [bouncing mass simulation](mechanics/bounce.html) as the primary visual and interaction reference for future simulations. Adapt the visualization and layout to the physical problem. Follow these patterns where they help explain the motion or make the simulation easier to use.
 
 - Match the site's layout, typography, spacing, and colour palette. Reuse the shared styles in `styles.css` and the theme control in `theme.js`. Support responsive layouts and both light and dark modes.
+- Use **STIX Two Math** for new or revised equation blocks. Reuse the [bundled webfont](mechanics/fonts/stix-two-math.woff2) and follow [From Kart to Rocket](mechanics/kart-to-rocket.html#model) for native MathML and wrapping long equations on narrow screens.
 - Use consistent colours and labels for force, velocity, and acceleration vectors. Label physical dimensions and units, disclose vector scaling, and use coordinate axes and dashed reference lines where they clarify the motion.
-- Use familiar playback controls, including play, pause, reset, playback speed, and a time slider. For motion with distinct phases, use a colour-coded timeline and identify the current phase.
+- Use familiar playback controls, including play, pause, **Reset timeline**, playback speed, and a time slider. Resetting the timeline pauses playback and returns to the start with the current experiment parameters. For motion with distinct phases, use a colour-coded timeline and identify the current phase.
+- In new or revised animations with adjustable parameters, provide a separate **Reset parameters** button beside the parameter controls. Restore the experiment defaults and keep the current simulation time within the updated timeline.
 - Provide adjustable simulation parameters and live readouts of relevant instantaneous quantities. Use semantic HTML, labelled keyboard-operable controls, and text readouts for quantities represented visually.
 - Include a mathematical explanation and document the modelling assumptions on the simulation page.
 - Where appropriate, use native `<details>` and `<summary>` elements with the shared `model-assumptions` style for modelling assumptions and limitations. Keep essential equations and explanations visible, and summarize key limitations outside the disclosure so readers see them while it is collapsed.

@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare bowling-ball throws with continuous rocket propulsion and derive the rocket equation from conservation of momentum.">
+  <title>From Kart to Rocket — Conservation of Momentum | Physics Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="kart-to-rocket.css">
+  <script defer src="../theme.js"></script>
+  <script defer src="kart-to-rocket.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="../index.html">Physics Lab</a>
+      <button id="theme" type="button">Dark mode</button>
+    </nav>
+  </header>
+  <main>
+    <h1>From Kart to Rocket — Conservation of Momentum</h1>
+    <p class="intro">Launch a kart by throwing bowling balls, then divide the same mass into smaller portions and watch the velocity staircase approach continuous rocket propulsion.</p>
+
+    <div class="ejection-tabs" role="tablist" aria-label="Ejection model">
+      <button id="discrete" type="button" role="tab" aria-selected="true" aria-controls="simulation">Discrete kart</button>
+      <button id="continuous" type="button" role="tab" aria-selected="false" aria-controls="simulation" tabindex="-1">Continuous rocket</button>
+    </div>
+
+    <div id="simulation" role="tabpanel" aria-labelledby="discrete" tabindex="0">
+      <div class="panel">
+        <div class="workspace">
+          <section aria-labelledby="motion">
+            <div class="motion-heading">
+              <h2 id="motion">Motion in the ground frame</h2>
+              <span class="phase-label" id="phase" role="status"></span>
+            </div>
+            <canvas class="scene ejection-scene" id="scene" role="img" aria-label="Horizontal motion of the vehicle and its ejected mass. The dashed line marks the origin. Signed velocities appear under Live state."></canvas>
+            <div class="legend" aria-label="Velocity vectors">
+              <span class="velocity-color">→ Vehicle velocity</span>
+              <span class="ejecta-color">→ Ejected mass velocity</span>
+              <span class="ejection-note" id="vector-scale"></span>
+            </div>
+            <div class="timeline">
+              <div class="timeline-heading">
+                <label for="time">Simulation time</label>
+                <output id="time-value" for="time" aria-live="off"></output>
+              </div>
+              <div class="timeline-control">
+                <div class="timeline-track" id="timeline-track" aria-hidden="true">
+                  <span class="contact-color"></span>
+                  <span class="rise-color"></span>
+                </div>
+                <input id="time" type="range" min="0" max="10" step="any" value="0">
+              </div>
+              <ul class="phase-key" aria-label="Phase durations">
+                <li class="contact-color"><span id="ejection-phase-name"></span> <span id="ejection-duration"></span></li>
+                <li class="rise-color">Coasting <span id="coast-duration"></span></li>
+              </ul>
+            </div>
+            <div class="transport">
+              <button class="primary" id="play" type="button">Play</button>
+              <button id="reset-timeline" type="button">Reset timeline</button>
+              <button id="next" type="button">Next ejection</button>
+              <div class="playback-speed">
+                <label for="speed">Speed</label>
+                <select id="speed">
+                  <option value=".25">0.25×</option>
+                  <option value=".5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="readings ejection-readings" aria-labelledby="live-state">
+            <h2 id="live-state">Live state</h2>
+            <p>Rightward is positive.</p>
+            <dl>
+              <dt>Vehicle mass</dt><dd id="mass"></dd>
+              <dt>Expelled mass</dt><dd id="expelled"></dd>
+              <dt class="velocity-color">Vehicle velocity</dt><dd id="vehicle-velocity" class="velocity-color"></dd>
+              <dt class="ejecta-color" id="emission-label">Last ball velocity</dt><dd id="emission-velocity" class="ejecta-color"></dd>
+            </dl>
+            <h3 id="balance">Momentum balance</h3>
+            <dl aria-labelledby="balance">
+              <dt class="velocity-color">Vehicle</dt><dd id="vehicle-momentum" class="velocity-color"></dd>
+              <dt class="ejecta-color">Ejected mass</dt><dd id="expelled-momentum" class="ejecta-color"></dd>
+              <dt><strong>Total</strong></dt><dd id="total-momentum"></dd>
+            </dl>
+            <div class="momentum-bar" aria-hidden="true">
+              <span id="negative-momentum"></span>
+              <span id="positive-momentum"></span>
+            </div>
+            <div class="momentum-scale" aria-hidden="true"><span>−</span><span>0</span><span>+</span></div>
+            <p id="live-insight"></p>
+          </section>
+        </div>
+
+        <section class="bounce-parameters" aria-labelledby="parameters">
+          <div class="motion-heading">
+            <h2 id="parameters">Experiment parameters</h2>
+            <button id="reset-parameters" type="button">Reset parameters</button>
+          </div>
+          <form id="parameter-form" class="parameter-grid">
+            <label class="control" for="dry"><span>Dry vehicle mass <output id="dry-value" for="dry"></output></span>
+              <input id="dry" type="range" min="5" max="30" step="1" value="12">
+            </label>
+            <label class="control" for="fuel"><span>Total ejectable mass <output id="fuel-value" for="fuel"></output></span>
+              <input id="fuel" type="range" min="0" max="30" step="1" value="9">
+            </label>
+            <label class="control" for="relative-speed"><span>Relative ejection speed <i>u</i> <output id="relative-speed-value" for="relative-speed"></output></span>
+              <input id="relative-speed" type="range" min="0" max="12" step=".5" value="6">
+            </label>
+            <label class="control" for="duration"><span>Ejection interval <i>T</i> <output id="duration-value" for="duration"></output></span>
+              <input id="duration" type="range" min="2" max="12" step="1" value="6">
+            </label>
+            <label class="control count-control" for="count">
+              <span>Number of balls <i>N</i></span>
+              <select id="count" aria-describedby="mass-flow">
+                <option value="3" selected>3</option>
+                <option value="10">10</option>
+                <option value="30">30</option>
+                <option value="100">100</option>
+                <option value="300">300 — near continuous</option>
+              </select>
+            </label>
+          </form>
+          <p class="ejection-note" id="mass-flow"></p>
+        </section>
+      </div>
+
+      <section class="panel explanation" aria-labelledby="comparison">
+        <h2 id="comparison">Vehicle velocity vs. time</h2>
+        <div class="workspace">
+          <div>
+            <canvas class="scene velocity-graph" id="graph" role="img" aria-label="Velocity versus time, with a staircase for the kart and a smooth curve for the rocket. Both are flat during coasting."></canvas>
+            <div class="legend">
+              <span class="velocity-color">— Discrete kart</span>
+              <span class="normal-color">– – Continuous rocket</span>
+              <span class="ejection-note">Vertical markers show the current time and end of ejection.</span>
+            </div>
+          </div>
+          <div class="readings">
+            <h3>Final velocities</h3>
+            <dl>
+              <dt class="velocity-color">Discrete kart</dt><dd id="final-kart"></dd>
+              <dt class="normal-color">Continuous rocket</dt><dd id="final-rocket"></dd>
+              <dt>Difference</dt><dd id="final-gap"></dd>
+            </dl>
+            <p>Increase the number of balls to close the gap while keeping the total ejectable mass and ejection interval fixed.</p>
+          </div>
+        </div>
+
+        <div id="events" class="ejection-history">
+          <h3 id="ledger-title">Momentum ledger for ejected balls</h3>
+          <div class="ejection-table" tabindex="0" role="region" aria-labelledby="ledger-title">
+            <table aria-labelledby="ledger-title">
+              <thead>
+                <tr>
+                  <th scope="col">Ball</th>
+                  <th scope="col">Time (s)</th>
+                  <th scope="col">Kart after throw (m/s)</th>
+                  <th scope="col">Ball (m/s)</th>
+                  <th scope="col">Ball momentum (kg·m/s)</th>
+                </tr>
+              </thead>
+              <tbody id="ledger"></tbody>
+            </table>
+          </div>
+          <p class="ejection-note" id="ledger-total"></p>
+        </div>
+
+        <div id="fuel-history" class="ejection-history" hidden>
+          <h3>Accumulated fuel momentum</h3>
+          <p class="formula math-formula">
+            <math display="block">
+              <msub><mi>p</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+              <msubsup><mo>∫</mo><mn>0</mn><mrow><mi>min</mi><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo></mrow></msubsup>
+              <mo stretchy="false">[</mo><msub><mi>v</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo><mo>−</mo><mi>u</mi><mo stretchy="false">]</mo>
+              <mi>q</mi><mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+            </math>
+          </p>
+          <p class="ejection-note">The orange points sample the continuous exhaust. Each sample keeps its own ground-frame velocity from the moment of emission. The balance uses the integral over the full emission history.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel explanation" aria-labelledby="model">
+      <h2 id="model">From a finite sum to the rocket equation</h2>
+      <p>The vehicle and its full load start at rest. The model uses one horizontal dimension with rightward positive and no external force. Total ground-frame momentum starts at zero and stays there.</p>
+
+      <h3>Successive bowling-ball throws</h3>
+      <p>Before throw <i>i</i>, the kart and its remaining load have mass <i>M</i><sub>i−1</sub> and velocity <i>V</i><sub>i−1</sub>. The thrown ball has mass <i>b</i>, and the kart and the load it keeps leave with velocity <i>V</i><sub>i</sub>. The ball leaves at a backward speed <i>u</i> relative to the kart immediately after separation.</p>
+      <p class="formula math-formula">
+        <math display="block">
+          <msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub><mo>−</mo><mi>u</mi>
+        </math>
+        <span class="math-line">
+          <math display="block">
+            <msub><mi>M</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub>
+            <msub><mi>V</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo>
+            <mo stretchy="false">(</mo><msub><mi>M</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo>
+            <msub><mi>V</mi><mi>i</mi></msub>
+          </math>
+          <math display="block">
+            <mo>+</mo><mi>b</mi><mo stretchy="false">(</mo><msub><mi>V</mi><mi>i</mi></msub><mo>−</mo><mi>u</mi><mo stretchy="false">)</mo>
+          </math>
+        </span>
+        <math display="block">
+          <msub><mi>V</mi><mi>i</mi></msub><mo>=</mo>
+          <msub><mi>V</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo>
+          <mfrac><mrow><mi>b</mi><mi>u</mi></mrow><msub><mi>M</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub></mfrac>
+        </math>
+      </p>
+      <p>Equal-mass throws give the kart larger velocity increments as its remaining mass drops. A thrower or engine controls ejection in the vehicle’s own frame, so fixed relative speed is a natural idealization. A fixed backward speed measured from the ground would require increasingly fast throws relative to the accelerating vehicle. Fixed relative speed can still require different amounts of energy per throw.</p>
+      <p>Each ball keeps its own ground-frame velocity after separation. After <i>k</i> throws, add those individual momenta to the momentum of the kart and the load it still carries.</p>
+      <p class="formula math-formula">
+        <math display="block">
+          <msub><mi>p</mi><mi>balls</mi></msub><mo>=</mo>
+          <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover>
+          <mi>b</mi><msub><mi>v</mi><mi>i</mi></msub>
+        </math>
+        <math display="block">
+          <msub><mi>M</mi><mi>k</mi></msub><msub><mi>V</mi><mi>k</mi></msub>
+          <mo>+</mo><msub><mi>p</mi><mi>balls</mi></msub><mo>=</mo><mn>0</mn>
+        </math>
+      </p>
+
+      <h3>Continuous mass flow</h3>
+      <p>Keep the ejectable mass <i>M</i><sub>f,0</sub> and interval <i>T</i> fixed. For <i>N</i> balls, each has mass <i>b</i> = <i>M</i><sub>f,0</sub>/<i>N</i> and the time between throws is Δ<i>t</i> = <i>T</i>/<i>N</i>. As <i>N</i> grows, both shrink while their ratio stays at <i>q</i> = <i>b</i>/Δ<i>t</i> = <i>M</i><sub>f,0</sub>/<i>T</i>, the mass expelled per second.</p>
+      <p>In the continuous limit, the finite sum becomes an integral over emission time <i>τ</i>. Each parcel contributes the mass expelled at that instant times its velocity at emission, <i>v</i><sub>f</sub>(<i>τ</i>) = <i>v</i><sub>r</sub>(<i>τ</i>) − <i>u</i>. The remaining rocket mass <i>m</i><sub>r</sub> includes the unexpelled fuel, so the expelled mass element is −(d<i>m</i><sub>r</sub>/d<i>τ</i>) d<i>τ</i>.</p>
+      <p class="formula math-formula">
+        <span class="math-line">
+          <math display="block">
+            <msub><mi>p</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <munder><mo>lim</mo><mrow><mi>N</mi><mo>→</mo><mi>∞</mi></mrow></munder>
+            <munder><mo>∑</mo><mrow><msub><mi>t</mi><mi>i</mi></msub><mo>≤</mo><mi>t</mi></mrow></munder>
+            <msub><mi>v</mi><mi>i</mi></msub><mi>q</mi><mi>Δ</mi><mi>t</mi>
+          </math>
+          <math display="block">
+            <mo>=</mo>
+            <msubsup><mo>∫</mo><mn>0</mn><mrow><mi>min</mi><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo></mrow></msubsup>
+            <msub><mi>v</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo><mi>q</mi>
+            <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+          </math>
+        </span>
+        <math display="block">
+          <msub><mi>p</mi><mi>f</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+          <mo>−</mo><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup>
+          <mo stretchy="false">[</mo><msub><mi>v</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo><mo>−</mo><mi>u</mi><mo stretchy="false">]</mo>
+          <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>m</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>τ</mi></mrow></mfrac>
+          <mspace width="0.15em"/><mi mathvariant="normal">d</mi><mi>τ</mi>
+        </math>
+      </p>
+      <p>In the second form, the integrand is zero after <i>T</i> because the rocket stops losing mass. The live balance evaluates this accumulated momentum independently of the rocket’s momentum.</p>
+
+      <h3>Newton’s law for the complete system</h3>
+      <p class="formula math-formula">
+        <math display="block">
+          <msub><mi>F</mi><mi>ext</mi></msub><mo>=</mo>
+          <mfrac>
+            <mrow><mi mathvariant="normal">d</mi><mo stretchy="false">(</mo><msub><mi>p</mi><mi>r</mi></msub><mo>+</mo><msub><mi>p</mi><mi>f</mi></msub><mo stretchy="false">)</mo></mrow>
+            <mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow>
+          </mfrac>
+          <mo>=</mo><mn>0</mn>
+        </math>
+      </p>
+      <p>During the burn, apply the product rule to <i>p</i><sub>r</sub> = <i>m</i><sub>r</sub><i>v</i><sub>r</sub>. The Fundamental Theorem of Calculus gives the derivative of <i>p</i><sub>f</sub> by evaluating the integrand at its upper limit. Only the newly emitted fuel changes the accumulated momentum.</p>
+      <p class="formula math-formula">
+        <math display="block">
+          <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>p</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+          <mo>=</mo><msub><mi>m</mi><mi>r</mi></msub>
+          <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>v</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+          <mo>+</mo><msub><mi>v</mi><mi>r</mi></msub>
+          <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>m</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+        </math>
+        <math display="block">
+          <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>p</mi><mi>f</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+          <mo>=</mo><mo>−</mo>
+          <mo stretchy="false">[</mo><msub><mi>v</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mi>u</mi><mo stretchy="false">]</mo>
+          <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>m</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+        </math>
+      </p>
+      <p>Adding the derivatives cancels the two <i>v</i><sub>r</sub> d<i>m</i><sub>r</sub>/d<i>t</i> terms.</p>
+      <p class="formula math-formula">
+        <span class="math-line">
+          <math display="block">
+            <mn>0</mn><mo>=</mo><msub><mi>m</mi><mi>r</mi></msub>
+            <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>v</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+            <mo>+</mo>
+            <mrow class="cancelled-term">
+              <msub><mi>v</mi><mi>r</mi></msub>
+              <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>m</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+            </mrow>
+            <mo>−</mo>
+            <mrow class="cancelled-term">
+              <msub><mi>v</mi><mi>r</mi></msub>
+              <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>m</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+            </mrow>
+          </math>
+          <math display="block">
+            <mo>+</mo><mi>u</mi>
+            <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>m</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+          </math>
+        </span>
+        <math display="block">
+          <msub><mi>m</mi><mi>r</mi></msub>
+          <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>v</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+          <mo>=</mo><mo>−</mo><mi>u</mi>
+          <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>m</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+        </math>
+      </p>
+      <p>Divide by <i>m</i><sub>r</sub> and integrate from the initial state, <i>v</i><sub>r</sub> = 0 and <i>m</i><sub>r</sub> = <i>M</i><sub>0</sub>, with <i>u</i> constant. The simulation uses constant mass flow during the burn.</p>
+      <p class="formula math-formula">
+        <span class="math-line">
+          <math display="block">
+            <msub><mi>v</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mi>u</mi>
+            <msubsup>
+              <mo>∫</mo><msub><mi>M</mi><mn>0</mn></msub>
+              <mrow><msub><mi>m</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow>
+            </msubsup>
+            <mfrac><mrow><mi mathvariant="normal">d</mi><mi>m</mi></mrow><mi>m</mi></mfrac>
+          </math>
+          <math display="block">
+            <mo>=</mo><mi>u</mi><mspace width="0.15em"/><mi>ln</mi>
+            <mrow>
+              <mo>[</mo>
+              <mfrac><msub><mi>M</mi><mn>0</mn></msub><mrow><msub><mi>m</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></mfrac>
+              <mo>]</mo>
+            </mrow>
+          </math>
+        </span>
+        <math display="block">
+          <msub><mi>m</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+          <msub><mi>M</mi><mn>0</mn></msub><mo>−</mo><mi>q</mi><mspace width="0.15em"/><mi>min</mi><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo>
+        </math>
+      </p>
+      <p>For constant <i>u</i>, the integral in mass depends only on the two endpoint masses, so changing the flow history leaves the final velocity the same. The flow history determines when the rocket reaches each mass and therefore how its velocity evolves in time. When ejection stops, the vehicle coasts at its final velocity and every released mass keeps moving with its emission velocity.</p>
+
+      <h3>Galilean relativity and the direction of exhaust</h3>
+      <p>At separation, a ball or parcel has velocity −<i>u</i> in the frame moving with the vehicle at that instant. Add the vehicle’s ground-frame velocity to get the ejected mass’s ground-frame velocity. After separation it retains that signed velocity as the vehicle continues to accelerate.</p>
+      <div class="ejection-table" tabindex="0" role="region" aria-label="Ground-frame velocity examples">
+        <table>
+          <thead>
+            <tr><th scope="col">Vehicle speed at separation</th><th scope="col">Ejected mass in the ground frame</th><th scope="col">Example with <i>u</i> = 6 m/s</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Below <i>u</i></td><td>Moves backward</td><td>3 − 6 = −3 m/s</td></tr>
+            <tr><td>Equal to <i>u</i></td><td>Stays stationary</td><td>6 − 6 = 0 m/s</td></tr>
+            <tr><td>Above <i>u</i></td><td>Moves forward</td><td>9 − 6 = +3 m/s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Try it.</strong> Set the dry mass to 5 kg, ejectable mass to 30 kg, relative speed to 6 m/s, and ejection duration to 6 s. Step through all three throws and look for the positive velocity of the third ball. Switch to the rocket and scrub toward the end of the burn to see forward-moving exhaust. In each case, ejection is still backward in the vehicle’s instantaneous frame.</p>
+      <p>During the continuous burn, the rocket accelerates while <i>q</i> and <i>u</i> are positive. Its own momentum can increase or decrease because it is losing mass.</p>
+      <p class="formula math-formula">
+        <math display="block">
+          <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>v</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+          <mo>=</mo><mfrac><mrow><mi>q</mi><mi>u</mi></mrow><msub><mi>m</mi><mi>r</mi></msub></mfrac>
+        </math>
+        <math display="block">
+          <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>p</mi><mi>r</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+          <mo>=</mo><mi>q</mi><mo stretchy="false">(</mo><mi>u</mi><mo>−</mo><msub><mi>v</mi><mi>r</mi></msub><mo stretchy="false">)</mo>
+        </math>
+      </p>
+      <p>Rocket momentum peaks at <i>v</i><sub>r</sub> = <i>u</i> if the burn continues beyond that speed. Once <i>v</i><sub>r</sub> &gt; <i>u</i>, new exhaust adds positive momentum to the expelled-fuel subsystem, while the rocket’s momentum decreases even as it speeds up. The full history of the exhaust still balances the rocket’s momentum. From rest with <i>u</i> &gt; 0, the exhaust starts moving forward when <i>M</i><sub>0</sub>/<i>m</i><sub>r</sub> &gt; <i>e</i>. In a different inertial frame the relative ejection velocity stays the same. Total momentum is constant in every inertial frame, with a value that depends on the frame.</p>
+
+      <p>Throws are instantaneous, and the model omits drag, external forces, and collisions. The drawing uses symbolic sizes and vertical offsets, with motion calculated only along the horizontal axis.</p>
+      <details class="model-assumptions">
+        <summary>Modelling assumptions and visualization limits</summary>
+        <p>Relative ejection speed is constant. The continuous burn uses a constant mass flow rate. The model is nonrelativistic. An empty load gives no propulsion, and a zero ejection speed allows mass to separate without changing the vehicle’s velocity. Internal energy powers ejection, so mechanical kinetic energy can change.</p>
+        <p>The ground-frame origin stays fixed during each run. The spatial scale fits the chosen parameters and the velocity arrows have their own linear scale. The fuel points and smooth curve are visual samples of the analytical solution. The balance uses every discrete throw or the integrated emission history, with values rounded only for display.</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
